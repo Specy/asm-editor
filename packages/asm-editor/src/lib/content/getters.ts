@@ -46,6 +46,14 @@ export type Lecture = {
      * (`getTopicLinks`).
      */
     topic?: string
+    /**
+     * The page's title in search results, for a Lecture whose name is not what people search for:
+     * "Flags register in assembly: zero, carry, overflow" for "Flags". The course, its menus and the
+     * page's heading keep showing `name`.
+     */
+    searchTitle?: string
+    /** The page's description in search results, for the same searches, in place of `description`. */
+    searchDescription?: string
 }
 export type Module = {
     name: string
@@ -79,7 +87,9 @@ export async function getCourse(slug: string) {
                     slug: path.split('/')[path.split('/').length - 2] as string,
                     description: l.description,
                     order: l.order,
-                    topic: l.topic
+                    topic: l.topic,
+                    searchTitle: l.searchTitle,
+                    searchDescription: l.searchDescription
                 } as Lecture
             ] as [string, Lecture]
         })

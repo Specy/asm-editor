@@ -2,5 +2,7 @@
     "name": "jal, ret and the calling convention",
     "description": "Use jal and ret to call subroutines and return. Pass arguments, return results, preserve registers and build aligned stack frames for nested calls and recursion.",
     "order": 5,
-    "topic": "subroutines"
+    "topic": "subroutines",
+    "searchTitle": "jal and ret in RISC-V: calls and the calling convention",
+    "searchDescription": "jal calls a subroutine and saves the return address in ra, and ret returns. Pass arguments in a0 to a7, save ra for nested calls and build frames for recursion."
 }

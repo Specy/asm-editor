@@ -2,5 +2,7 @@
     "name": "The stack and $sp",
     "description": "Use $sp to reserve stack space, push and pop values, and restore the stack pointer.",
     "order": 4,
-    "topic": "the-stack"
+    "topic": "the-stack",
+    "searchTitle": "The stack and $sp in MIPS: push, pop and local space",
+    "searchDescription": "$sp is the MIPS stack pointer. MIPS has no push or pop, so you build them with addi, sw and lw, then restore $sp. Step through each example."
 }

@@ -2,5 +2,7 @@
     "name": "Floating point and the x87 stack",
     "description": "Read binary32 and binary64 values, calculate with the x87 register stack, and branch on floating-point comparisons.",
     "order": 6,
-    "topic": "floating-point"
+    "topic": "floating-point",
+    "searchTitle": "x87 floating point in x86-64 assembly: the register stack",
+    "searchDescription": "The x87 instructions do floating point on x86: binary32 and binary64 values, the st(0) to st(7) register stack, fld, faddp and fstp, and comparing with fucomip."
 }

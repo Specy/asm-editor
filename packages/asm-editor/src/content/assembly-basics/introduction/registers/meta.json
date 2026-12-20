@@ -2,5 +2,7 @@
     "name": "Registers",
     "description": "The few, very fast slots inside the CPU where a program keeps what it is working on right now. How many each language has, what data and address registers are for, and a program you step through watching them change.",
     "order": 2,
-    "topic": "registers"
+    "topic": "registers",
+    "searchTitle": "Registers in assembly: general purpose and special registers",
+    "searchDescription": "Registers are the few, very fast storage slots inside a CPU. See the registers of M68K, MIPS, RISC-V and Z80, what each kind does, and step through a program."
 }

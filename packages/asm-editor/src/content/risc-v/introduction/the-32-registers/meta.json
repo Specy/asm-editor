@@ -2,5 +2,7 @@
     "name": "The 32 integer registers and their names",
     "description": "What a register is, how RISC-V's numbered and ABI names refer to the same storage, and why zero is special.",
     "order": 1,
-    "topic": "registers"
+    "topic": "registers",
+    "searchTitle": "RISC-V registers: x0 to x31 and their ABI names",
+    "searchDescription": "The 32 RISC-V integer registers in one table: x0 to x31, their ABI names such as zero, ra, sp, t0 and a0, what each one is for, and why x0 always reads 0."
 }

@@ -2,5 +2,7 @@
     "name": "The stack and sp",
     "description": "Use sp to save values on the stack, reserve space for local data, and release that space when you finish.",
     "order": 4,
-    "topic": "the-stack"
+    "topic": "the-stack",
+    "searchTitle": "The RISC-V stack and sp: push, pop and local space",
+    "searchDescription": "sp is the RISC-V stack pointer. Push a value with addi and sw, reserve space for several values or a local array, and restore sp. Step through the examples."
 }

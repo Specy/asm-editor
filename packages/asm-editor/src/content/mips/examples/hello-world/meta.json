@@ -3,5 +3,7 @@
     "description": "Print text and a number in the Playground console using MIPS syscall services.",
     "order": 17,
     "topic": "hello-world",
-    "template": 4
+    "template": 4,
+    "searchTitle": "How to print a string in MIPS with syscall and .asciiz",
+    "searchDescription": "Print Hello, world! and a number in MIPS with syscall: service 4 prints a string, 1 an integer and 11 a character. Run the program in your browser."
 }

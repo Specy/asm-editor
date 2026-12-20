@@ -2,5 +2,7 @@
     "name": "The 32 registers and their names",
     "description": "Learn the numbered and named forms of MIPS registers, use $zero in simple calculations, and choose safe registers for beginner programs.",
     "order": 1,
-    "topic": "registers"
+    "topic": "registers",
+    "searchTitle": "MIPS registers: the 32 numbers and their names",
+    "searchDescription": "MIPS has 32 registers, $0 to $31, each with a name such as $zero, $t0, $s0, $a0, $v0, $sp or $ra. See what each is for, which to use, and why $zero is always 0."
 }

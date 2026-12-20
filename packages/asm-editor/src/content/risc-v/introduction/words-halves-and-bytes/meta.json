@@ -2,5 +2,7 @@
     "name": "Words, halves and bytes",
     "description": "Byte, halfword and word sizes in RISC-V, their signed and unsigned ranges, and how to extend smaller values to 32 bits.",
     "order": 3,
-    "topic": "numbers"
+    "topic": "numbers",
+    "searchTitle": "RISC-V word size: words, halfwords and bytes",
+    "searchDescription": "A RISC-V word is 32 bits (4 bytes), a halfword 16 bits and a byte 8 bits. See their signed and unsigned ranges, and how sign and zero extension fill a register."
 }

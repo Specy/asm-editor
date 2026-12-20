@@ -2,5 +2,7 @@
     "name": "cmp and the conditional jumps",
     "description": "Use cmp, conditional jumps, fall-through and labels to compare signed and unsigned values. Combine conditions with short-circuit evaluation and make three-way comparisons.",
     "order": 0,
-    "topic": "branching"
+    "topic": "branching",
+    "searchTitle": "cmp and conditional jumps in x86 assembly: je, jl, ja",
+    "searchDescription": "cmp sets the flags and a conditional jump such as je, jne, jl, jg, jb or ja reads them. Build an if, compare signed and unsigned values and combine conditions."
 }
