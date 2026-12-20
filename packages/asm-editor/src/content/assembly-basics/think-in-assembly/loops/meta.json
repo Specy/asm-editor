@@ -2,5 +2,7 @@
     "name": "Loops",
     "description": "Assembly has no `while` and no `for`, so a loop is a compare, a branch out, and a jump backwards. The same loop is written twice, in M68K and in RISC-V.",
     "order": 1,
-    "topic": "loops"
+    "topic": "loops",
+    "searchTitle": "Loops in assembly: while and for loops with branches",
+    "searchDescription": "Assembly has no while or for: a loop is a compare, a branch out and a jump back. See a for loop become a while loop, then M68K and RISC-V code you can run."
 }

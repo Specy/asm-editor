@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withSiteName } from '#lib/seo.ts'
     import ChapterView from '#cmp/documentation/ChapterView.svelte'
     import { chapters } from '#lib/documentation/riscv/riscv.ts'
 
@@ -8,6 +9,6 @@
 <ChapterView
     {chapter}
     heading="RISC-V Registers"
-    title="RISC-V Registers - ASM Editor"
-    description="RISC-V registers reference: the 32 general purpose registers with their ABI names, the floating point registers, and the control and status registers the simulator implements."
+    title={withSiteName('RISC-V registers table: x0 to x31, ABI names and uses')}
+    description="Every RISC-V integer register, x0 to x31, with its ABI name such as zero, ra, sp, t0 or a0 and what it is for, plus the floating point registers and CSRs."
 />

@@ -19,7 +19,7 @@
     import { lectureAgent } from '../../lectureAgent.svelte'
     import { courseLanguage } from '#lib/search/scope.ts'
     import PageMeta from '#cmp/shared/layout/PageMeta.svelte'
-    import { breadcrumbLd, lectureLd } from '#lib/seo.ts'
+    import { breadcrumbLd, lectureLd, withSiteName } from '#lib/seo.ts'
     import LectureInstructions from '#cmp/content/LectureInstructions.svelte'
 
     interface Props {
@@ -29,6 +29,13 @@
     let { data }: Props = $props()
 
     let coursePathname = $derived(`/learn/courses/${data.course.slug}`)
+    //the searches a Lecture is found by can use other words than its name in the course
+    let pageTitle = $derived(
+        data.lecture.searchTitle
+            ? withSiteName(data.lecture.searchTitle)
+            : `${data.lecture.name} - ${data.course.name} - ASM Editor`
+    )
+    let pageDescription = $derived(data.lecture.searchDescription ?? data.lecture.description)
     let jsonLd = $derived([
         breadcrumbLd([
             { name: 'Courses', pathname: '/learn/courses' },
@@ -37,7 +44,7 @@
         ]),
         lectureLd({
             name: data.lecture.name,
-            description: data.lecture.description,
+            description: pageDescription,
             pathname: page.url.pathname,
             course: { name: data.course.name, pathname: coursePathname }
         })
@@ -104,12 +111,7 @@
     )
 </script>
 
-<PageMeta
-    title="{data.lecture.name} - {data.course.name} - ASM Editor"
-    description={data.lecture.description}
-    type="article"
-    {jsonLd}
-/>
+<PageMeta title={pageTitle} description={pageDescription} type="article" {jsonLd} />
 
 {#snippet topicList(siblings: TopicSibling[])}
     {#each siblings as sibling, index (sibling.courseSlug + sibling.lectureSlug)}

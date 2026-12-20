@@ -1,13 +1,18 @@
 <script lang="ts">
     /**
      * Every language's instruction page, `/documentation/<language>/instruction/<name>`. Its `<head>`
-     * has the title readers search for, and the long name and summary of
-     * [the shared header](../../../../../../docs/design/instruction-layout.md) (decision 6) as its
-     * meta and schema.org description. Its example is in the prerendered HTML as highlighted
-     * source, which the Interactive editor replaces once it loads.
+     * has the title readers search for, and the summary of
+     * [the shared header](../../../../../../docs/design/instruction-layout.md) (decision 6), with
+     * the example when there is one, as its meta and schema.org description (`pageMeta.ts`). Its
+     * example is in the prerendered HTML as highlighted source, which the Interactive editor
+     * replaces once it loads.
      */
     import { page } from '$app/state'
-    import { toMetaDescription, instructionLd, breadcrumbLd } from '#lib/seo.ts'
+    import { instructionLd, breadcrumbLd } from '#lib/seo.ts'
+    import {
+        instructionPageDescription,
+        instructionPageTitle
+    } from '#lib/documentation/instructions/pageMeta.ts'
     import PageMeta from '#cmp/shared/layout/PageMeta.svelte'
     import type { AvailableLanguages } from '#lib/Project.svelte.ts'
     import type { InstructionDocument } from '#lib/documentation/instructions/document.ts'
@@ -41,18 +46,27 @@
     let architecture = $derived(DOCUMENTATION_SITES[documentationLanguageOf(language)].label)
     // The language's documentation root, for the breadcrumb: `/documentation/x86`.
     let root = $derived(`/documentation/${documentationLanguageOf(language)}`)
-    // "Docs - move" matched no query anyone types; "MOVE: M68K instruction reference" matches how
-    // these are actually searched for.
+    // in the words of the searches that find these pages: "slt mips", "jne assembly"
     let pageTitle = $derived(
-        `${document.name.toUpperCase()}: ${architecture} instruction reference - ASM Editor`
+        instructionPageTitle({
+            name: document.name,
+            longName: document.longName,
+            architecture,
+            aliases: data.props.aliases
+        })
     )
-    let description = $derived(`${document.name}: ${document.longName}. ${document.summary}`)
-    let metaDescription = $derived(toMetaDescription(description))
+    let metaDescription = $derived(
+        instructionPageDescription({
+            name: document.name,
+            summary: document.summary,
+            hasExample: data.props.example !== undefined
+        })
+    )
     let structuredData = $derived(
         instructionLd({
             name: document.name,
             architecture,
-            description,
+            description: metaDescription,
             pathname: page.url.pathname
         })
     )

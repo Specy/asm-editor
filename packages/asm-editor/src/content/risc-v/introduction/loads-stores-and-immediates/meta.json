@@ -2,5 +2,7 @@
     "name": "Loads, stores and immediates",
     "description": "Use immediate values, choose the right load or store size, calculate offset(base) addresses, and access array elements through registers.",
     "order": 5,
-    "topic": "addressing-modes"
+    "topic": "addressing-modes",
+    "searchTitle": "RISC-V load and store: lw, sw, lb, lbu and li",
+    "searchDescription": "Load and store words, halfwords and bytes in RISC-V with lw, lh, lb, lbu, sw, sh and sb, put constants in registers with li, and use offset(base) addresses."
 }

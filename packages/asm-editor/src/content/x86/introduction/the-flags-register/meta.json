@@ -2,5 +2,7 @@
     "name": "The flags register",
     "description": "How x86 records zero, sign, unsigned carry or borrow, and signed overflow at an operation's chosen width.",
     "order": 6,
-    "topic": "flags"
+    "topic": "flags",
+    "searchTitle": "x86 flags register (rflags): ZF, SF, CF and OF",
+    "searchDescription": "How x86-64 sets the zero, sign, carry and overflow flags at each operation's width, and how cmp and test set them. Step through four results in the flags row."
 }

@@ -2,5 +2,7 @@
     "name": "The stack, push and pop",
     "description": "Use rsp, push and pop on a downward-growing stack, then reserve and release temporary slots with matching sub and add instructions.",
     "order": 4,
-    "topic": "the-stack"
+    "topic": "the-stack",
+    "searchTitle": "Push and pop in x86 assembly: how the stack works",
+    "searchDescription": "push and pop put values on the stack and take them off, moving rsp by 8 bytes. Step through x86-64 examples, watch the stack in memory and try two exercises."
 }

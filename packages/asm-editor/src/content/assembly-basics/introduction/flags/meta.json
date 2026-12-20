@@ -2,5 +2,7 @@
     "name": "Flags",
     "description": "The single bits a CPU keeps about how the last operation came out, and the conditional branches that read them. Zero, negative, carry and overflow, stepped through in the flags panel.",
     "order": 7,
-    "topic": "flags"
+    "topic": "flags",
+    "searchTitle": "Flags register in assembly: zero, carry and overflow flags",
+    "searchDescription": "The zero, negative, carry and overflow flags say how the last operation came out, and conditional branches read them. Step through examples in the flags panel."
 }

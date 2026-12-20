@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { withSiteName } from '#lib/seo.ts'
     import ChapterView from '#cmp/documentation/ChapterView.svelte'
     import { chapters } from '#lib/documentation/mips/mips.ts'
 
@@ -8,6 +9,6 @@
 <ChapterView
     {chapter}
     heading="MIPS Registers"
-    title="MIPS Registers - ASM Editor"
-    description="MIPS registers reference: the 32 general purpose registers, the floating point registers of coprocessor 1 with their condition flags, and the coprocessor 0 exception registers."
+    title={withSiteName('MIPS registers table: names, numbers and what each is for')}
+    description="Every MIPS register with its number and name, from $zero ($0) to $ra ($31), and what each is for, plus HI, LO, the floating point and coprocessor 0 registers."
 />
