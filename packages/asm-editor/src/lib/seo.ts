@@ -52,6 +52,19 @@ export const NOINDEX_PAGES: ReadonlyMap<string, { title?: string }> = new Map([
     ['/exam/session', { title: 'Exam Session - ASM Editor' }]
 ])
 
+/** About as much of a <title> as a search result shows before it cuts the rest off. */
+export const SEARCH_TITLE_LENGTH = 60
+
+/**
+ * A page's <title>, with the site's name after it when both fit in a search result. The words
+ * people search with come first; the name goes when it would push them past the cut, since the
+ * result already shows the site's name above the title (`websiteLd`).
+ */
+export function withSiteName(title: string, maxLength = SEARCH_TITLE_LENGTH) {
+    const named = `${title} - ASM Editor`
+    return named.length <= maxLength ? named : title
+}
+
 export function toAbsoluteUrl(pathname: string) {
     return `${SITE_URL}${pathname.startsWith('/') ? '' : '/'}${pathname}`
 }
