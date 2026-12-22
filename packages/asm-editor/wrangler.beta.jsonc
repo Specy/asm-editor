@@ -1,0 +1,16 @@
+// ASM Editor on Beta, at https://beta.asm-editor.specy.app, where a change is tried against specy.app's
+// Beta servers before it is published: a Worker of its own that serves the built site, deployed by hand
+// (README, "What the site sends"). The published site is a Cloudflare Pages project, which CI deploys
+// and this never touches, so this file is named to be read only when it is given with `--config`.
+{
+    "name": "asm-editor-beta",
+    "compatibility_date": "2026-12-20",
+    "workers_dev": false,
+    "preview_urls": false,
+    "routes": [{ "pattern": "beta.asm-editor.specy.app", "custom_domain": true }],
+    "assets": {
+        "directory": "../../build",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "404-page"
+    }
+}

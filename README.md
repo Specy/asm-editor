@@ -118,6 +118,13 @@ PUBLIC_COLLECTOR_ORIGIN=https://collector.specy.app PUBLIC_FEEDBACK_ORIGIN=https
 
 Such a build counts how it is used and reports its errors, has the form people write to the makers in, and says so on `/privacy` ([ADR 0081](./docs/adr/0081-the-site-counts-its-use-only-where-it-can-be-turned-off.md)). Every event is in `packages/asm-editor/src/lib/telemetry/names.ts`. Whoever adds one, or changes what is sent, reads the Privacy page again and changes its date. A fork builds with neither, and offers GitHub's issues for a problem.
 
+To try a change on Beta, at `https://beta.asm-editor.specy.app`, build it with Beta's servers and deploy it to a Worker of its own, apart from the published site:
+
+```bash
+PUBLIC_COLLECTOR_ORIGIN=https://beta.collector.specy.app PUBLIC_FEEDBACK_ORIGIN=https://beta.feedback.specy.app pnpm build
+pnpm exec wrangler deploy --config packages/asm-editor/wrangler.beta.jsonc
+```
+
 ## Repository layout
 
 The repository is a pnpm workspace:

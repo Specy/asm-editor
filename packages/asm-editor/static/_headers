@@ -17,3 +17,6 @@
 /_app/immutable/*
   Cache-Control: public, max-age=604800, immutable
 
+# The site on Beta (wrangler.beta.jsonc) is not for search engines.
+https://beta.asm-editor.specy.app/*
+  X-Robots-Tag: noindex
