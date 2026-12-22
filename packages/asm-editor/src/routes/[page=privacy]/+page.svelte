@@ -50,64 +50,52 @@
             <section>
                 <h2>What stays in your browser</h2>
                 <p>
-                    Your projects, their files and your settings are saved in this browser. If you
-                    link a project to a file on your computer, it’s also saved in that file. While
-                    you take an exam, your answers are saved in this browser too. A share, embed or
-                    exam link contains the program or exam itself, and anyone who receives the link
-                    can read it.
+                    Your projects, settings and exam answers are saved in this browser. A share,
+                    embed or exam link contains the program or exam. Anyone with the link can read
+                    it.
                 </p>
             </section>
             <section>
                 <h2>What goes to other services</h2>
                 <p>
                     When you compile C or C++, the site sends your source code to Compiler Explorer
-                    (godbolt.org). On the MARS and RARS pages, the site loads CheerpJ from its
-                    maker, Leaning Technologies, to run them in your browser. Both services see your
-                    IP address.
+                    (godbolt.org). The MARS and RARS pages load software from Leaning Technologies.
+                    Both services see your IP address.
                 </p>
             </section>
             <section>
                 <h2>Usage counts</h2>
                 <p>
-                    Usage counts show which pages you open and for how long, and what you do in the
-                    editor, such as building or running a program, with its instruction set. Each
-                    count also includes whether your screen is wide or tall, whether you use touch
-                    or a mouse and whether the site is installed as an app. The counts never include
-                    your code, a file’s name or what you type in a search. A random number links the
-                    counts from a single visit. We store it with the counts on the server. It’s
-                    never saved on your device, and it changes with every visit, so we can’t
-                    recognize you when you return. We keep the counts for 3 months and daily totals
-                    for longer. We don’t count anything in an exam or in an editor embedded in
-                    another site.
+                    Usage counts show us how people use the site. They record which pages you open,
+                    how long you stay and what you do, such as building or running a program. Each
+                    count also includes basic details about your device. The counts never include
+                    your code, file names or what you type in a search. We don’t count anything in
+                    exams or embedded editors. We can’t identify you or tell when you return. We
+                    keep each count for up to 3 months, and we keep daily totals longer. Turn off
+                    “Send usage counts” above to stop them.
                 </p>
             </section>
             <section>
                 <h2>Error reports</h2>
                 <p>
-                    When something goes wrong with the site, it sends us an error report. The report
-                    includes the error, the type of page it happened on, your browser and operating
-                    system, and the last few things you did before the error. It also says whether
-                    your screen is wide or tall, whether you use touch or a mouse, whether the site
-                    is installed as an app and whether your browser was online. The site also sends
-                    error reports from exams and embedded editors. Mistakes in your own program are
-                    not sent. Before sending the report, the site removes email addresses, the names
-                    of most kinds of files, and anything that looks like an ID. We keep each report
-                    for 3 months. We also group reports of the same error and keep a summary for 13
-                    months after the error last occurred. The summary includes the error’s name, its
-                    latest message and the number of times it occurred.
+                    When something goes wrong on the site, it sends us an error report, even if
+                    usage counts are off. The report includes what went wrong, what you did just
+                    before and basic details about your browser and device. The site also sends
+                    reports from exams and embedded editors. Mistakes in your own program are not
+                    sent. The site tries to remove personal details such as email addresses before
+                    sending. We keep each report for up to 3 months. We also keep a short summary
+                    for up to 13 months after the error last happened.
                 </p>
             </section>
             <section>
                 <h2>Messages you send</h2>
                 <p>
-                    We receive what you write, the address of the page you wrote from, details about
-                    your browser and device, and recent errors on the site. If you write from the
-                    editor, we also receive the instruction set, whether you were debugging and
-                    whether the project came from a shared link. Your project is sent only if you
-                    choose to attach it. If errors are sent with your message, we can link it to the
-                    reports of those errors. You can leave your email address blank. If you include
-                    it, we use it only to reply. We delete your message and any attached project 12
-                    months after we close the message, or after 24 months of inactivity.
+                    We receive what you write, the page you wrote from, basic details about your
+                    browser and device and recent errors on the site. Your open project is sent only
+                    if you choose to attach it. Your email address is optional. If you include it,
+                    we use it only to reply. We keep your message for up to 12 months after we
+                    finish with it. If it stays open, we keep it for up to 24 months after the last
+                    activity. Any attached project is kept and deleted with the message.
                 </p>
             </section>
             <section>
@@ -115,23 +103,22 @@
                 <p>
                     Specy is the online name of Enrico Menichelli, who runs ASM Editor from Italy
                     and is responsible for your data. Cloudflare, a US company, hosts the site and
-                    the data it sends us. Messages and error reports are stored in the EU, but
-                    Cloudflare can process requests and temporary data outside the EU. Usage counts
-                    may be stored outside the EU. Cloudflare sees your IP address to deliver the
-                    site to you. Specy doesn’t keep it. Zoho stores our email correspondence in the
-                    EU.
+                    this data. Cloudflare sees your IP address to deliver the site, but Specy
+                    doesn’t keep it. Messages and error reports are stored in the EU, but Cloudflare
+                    may process data and store usage counts outside the EU. Zoho stores our email
+                    correspondence in the EU. Deleted data can stay in recovery copies for up to 30
+                    days.
                 </p>
             </section>
             <section>
                 <h2>Your rights</h2>
                 <p>
                     Our legal basis for using this data is our legitimate interest in understanding
-                    how people use the site, fixing problems and replying to you. To stop usage
-                    counts, turn off “Send usage counts” above. You can write to
-                    <a href="mailto:privacy@specy.app">privacy@specy.app</a> to get a copy of your message,
-                    have it corrected or deleted, or object to how we use your data. Include the message
-                    number if you have it. You can also file a complaint with your data protection authority.
-                    In Italy, that’s the Garante per la protezione dei dati personali.
+                    how the site is used, fixing problems and replying to you. You can write to <a
+                        href="mailto:privacy@specy.app">privacy@specy.app</a
+                    > to get a copy of your data, have it corrected or deleted, or object to its use.
+                    Include your message number if you have it. You can also complain to your data protection
+                    authority. In Italy, that’s the Garante per la protezione dei dati personali.
                 </p>
             </section>
             <p class="changed">Last changed on {CHANGED}.</p>
