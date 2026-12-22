@@ -52,6 +52,9 @@
     } from '#lib/shareStart.ts'
     import type { WorkbenchSession } from '#lib/workbench/WorkbenchSession.svelte.ts'
     import type { WorkbenchUi } from '#lib/workbench/WorkbenchUi.svelte.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
+    import { feedbackDesk } from '#lib/feedback/feedbackDesk.svelte.ts'
 
     let project = $state(makeProject())
     let status: 'loading' | 'loaded' | 'error' = $state('loading')
@@ -309,9 +312,25 @@
      */
     let framed = $state(false)
 
+    //a message written here can take the open Project with it, when the person asks for that
+    $effect(() => {
+        if (status !== 'loaded') return
+        return feedbackDesk.offer({
+            project,
+            facts: () => ({
+                instructionSet: project.language,
+                shared: project.id === SHARE_ID,
+                debugging: session?.debugSession ?? false
+            })
+        })
+    })
+
     onMount(() => {
         framed = window.self !== window.top
-        void loadProject()
+        void loadProject().then(() => {
+            if (status === 'loaded')
+                emit('project.opened', { detail: detailWord(project.language) })
+        })
         //started early; an editor that asks for Monaco loads it again if this fails
         Monaco.load().catch(() => undefined)
         return () => {
@@ -456,7 +475,8 @@
             )
             return
         }
-        await copyText(url, 'Share link')
+        if (await copyText(url, 'Share link'))
+            emit('project.shared', { detail: detailWord(pr.language) })
     }
 
     async function changePage(destination: ExampleDestination) {

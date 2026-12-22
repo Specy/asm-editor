@@ -8,7 +8,13 @@
      */
     import { renderMarkdown, type MarkdownOptions } from '#lib/content/markdown.ts'
     import { playgroundEmbedUrl, playgroundTitle } from '#lib/content/markdownPlaygrounds.ts'
-    import { isEmbedBuiltMessage, isEmbedReadyMessage } from '#lib/content/embedMessages.ts'
+    import {
+        isEmbedBuiltMessage,
+        isEmbedReadyMessage,
+        isEmbedRunMessage
+    } from '#lib/content/embedMessages.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
     import { colourCodeBlocksWithMonaco } from '#lib/content/monacoCodeBlocks.ts'
     import { DUR_FAST, motion } from '#src/styles/motion.ts'
     import { codeBlockStyle } from '#lib/content/codeBlockStyle.ts'
@@ -256,6 +262,21 @@
         }
         window.addEventListener('message', resize)
         return () => window.removeEventListener('message', resize)
+    })
+
+    /** A playground's run is this page's to count: the frame it is in counts nothing. */
+    $effect(() => {
+        if (!content) return
+        const frames = content
+        const run = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin || !isEmbedRunMessage(event.data)) return
+            const ours = [...frames.querySelectorAll('iframe')].some(
+                (frame) => frame.contentWindow === event.source
+            )
+            if (ours) emit('playground.run', { detail: detailWord(event.data.language) })
+        }
+        window.addEventListener('message', run)
+        return () => window.removeEventListener('message', run)
     })
 
     $effect(() => {

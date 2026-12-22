@@ -8,11 +8,23 @@ import { defineConfig } from 'vite-plus'
 import { searchModelPlugin } from './scripts/search-model-plugin.ts'
 import { examplesPlugin } from './scripts/examples-plugin.ts'
 import { responsiveImagesPlugin } from './scripts/responsive-images-plugin.ts'
+import { serverOrigins } from './src/lib/telemetry/addresses.ts'
 
 /** The Cores and the example archives, built before the editor starts. */
 const BUILD_DEPENDENCIES = ['asm-editor-monorepo#build:cores', 'asm-editor-monorepo#build:examples']
 
+/**
+ * Where the site sends its Usage Events and Error Reports, and what a person writes: nowhere, unless
+ * the build is given both addresses (src/lib/telemetry/addresses.ts).
+ */
+const servers = serverOrigins(process.env)
+const sends = servers.collector !== ''
+
 export default defineConfig({
+    define: {
+        __COLLECTOR_ORIGIN__: JSON.stringify(servers.collector),
+        __FEEDBACK_ORIGIN__: JSON.stringify(servers.feedback)
+    },
     run: {
         tasks: {
             //Only the site's build links the programs the archives carry: it Builds asmOS on the
@@ -86,6 +98,15 @@ export default defineConfig({
             // with its CSS inlined, 3.68 s with viewport.css linked (a 30 KB threshold), for 7 KB
             // more of HTML (brotli).
             inlineStyleThreshold: 50_000,
+            prerender: {
+                // The Privacy page is there only in a build that sends something; any other route
+                // that is not prerendered still fails the build.
+                handleUnseenRoutes: ({ routes }) => {
+                    const missed = routes.filter((route) => sends || route !== '/[page=privacy]')
+                    if (missed.length > 0)
+                        throw new Error(`These routes were not prerendered: ${missed.join(', ')}`)
+                }
+            },
             // Written to the repository root, where the deploy picks it up.
             adapter: adapter({ pages: '../../build', assets: '../../build', fallback: '404.html' })
         }),

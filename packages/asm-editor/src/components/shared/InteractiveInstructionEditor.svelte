@@ -86,6 +86,8 @@
     import FaExclamationTriangle from '~icons/fa-solid/exclamation-triangle'
     import { watchViewport } from '#lib/workbench/viewport.svelte.ts'
     import { changedLinesOf, withChangedCode } from '#lib/languages/changedCode.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     let running = $state(false)
     let building = $state(false)
@@ -159,6 +161,8 @@
          * by then the playground can be typed into and built.
          */
         onReady?: () => void
+        /** Called as the program is run, for an embed to say so to the page framing it. */
+        onRun?: () => void
     }
 
     let {
@@ -188,7 +192,8 @@
         initialRegisterFormat = undefined,
         dockActions = [],
         stepButtons = 'dropdown',
-        onReady
+        onReady,
+        onRun
     }: Props = $props()
     const session = untrack(() => (project ? new PlaygroundSession(project) : undefined))
     //the code, the panel the file tabs switch
@@ -562,6 +567,9 @@
         if (layout === 'fullscreen') {
             testcasesResult = []
         }
+        //counted here on a page of its own, and in a lecture by the page round the frame (`onRun`)
+        emit('playground.run', { detail: detailWord(language) })
+        onRun?.()
         try {
             //no limit: a Run is sliced, so Pause and Stop answer even in an infinite loop (ADR 0007)
             await emulator.run(0)

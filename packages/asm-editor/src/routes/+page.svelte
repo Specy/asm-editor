@@ -50,6 +50,8 @@
     import PageMeta from '#cmp/shared/layout/PageMeta.svelte'
     import { responsiveImage } from '#lib/images/responsive.ts'
     import { APP_LOGO_SRCSET } from '#lib/images/logos.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     interface BeforeInstallPromptEvent extends Event {
         prompt(): Promise<void>
@@ -199,6 +201,7 @@
             const now = Date.now()
             const project = makeProject({ name: '', language, createdAt: now, updatedAt: now })
             await ProjectStore.addProject(project)
+            emit('project.created', { detail: detailWord(language) })
             await goto(resolve('/projects/[project]', { project: project.id }))
         } catch (e) {
             console.error(e)

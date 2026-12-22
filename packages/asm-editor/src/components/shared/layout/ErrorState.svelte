@@ -2,7 +2,9 @@
     /**
      * Everything the app shows in place of something that failed: what failed as a title, what
      * happened and what to do about it, the ways out, and, given the error itself, a copy of it and
-     * a GitHub issue already filled in with it. It is drawn as the Workbench's empty editor is, the
+     * a way to report it. Given the error it is also reported at once (lib/telemetry/start.ts), and
+     * shows the code of that report where there is no form to send it with, in an exam or a frame. A
+     * build that sends nothing offers a GitHub issue already filled in with it. It is drawn as the Workbench's empty editor is, the
      * error in a Workbench card, and fills whatever holds it: a whole page, or with `compact` a
      * panel or a pane.
      */
@@ -17,6 +19,13 @@
     import FaExternalLinkAlt from '~icons/fa-solid/external-link-alt'
     import type { Snippet } from 'svelte'
     import '#src/styles/cards.css'
+    import { page } from '$app/state'
+    import { feedbackDesk } from '#lib/feedback/feedbackDesk.svelte.ts'
+    import { githubIssueUrl } from '#lib/feedback/submission.ts'
+    import { SENDS } from '#lib/telemetry/addresses.ts'
+    import { currentPolicy } from '#lib/telemetry/page.ts'
+    import { reportError } from '#lib/telemetry/start.ts'
+    import { onMount } from 'svelte'
 
     interface Props {
         title: string
@@ -24,6 +33,8 @@
         children?: Snippet
         /** The error itself, shown to copy and offered to report; left out for an expected failure. */
         error?: unknown
+        /** The error behind the one shown, to report in its place, when the page has it (+error.svelte). */
+        cause?: unknown
         /** The status drawn large above the title, such as `404`. */
         code?: string
         /** Whether the first way out is Reload the page, which fixes most failures to load. */
@@ -43,6 +54,7 @@
         title,
         children,
         error,
+        cause,
         code,
         reload = false,
         actions,
@@ -63,21 +75,16 @@
                 ? error
                 : (JSON.stringify(error) ?? String(error))
     )
-    //the report opens GitHub's form already filled in, which the reader still reviews and sends;
-    //the page's query is left out, since a playground link carries the code in it
-    const reportHref = $derived(
-        `https://github.com/Specy/asm-editor/issues/new?${new URLSearchParams({
-            title,
-            body: [
-                '**Error**',
-                '```',
-                message ?? '',
-                '```',
-                `**Page:** ${location.pathname}`,
-                `**Browser:** ${navigator.userAgent}`
-            ].join('\n')
-        })}`
-    )
+    /** The code of the report sent of this error, to quote, once it is sent. */
+    let reportCode = $state<string | null>(null)
+    onMount(() => {
+        if (error === undefined) return
+        let shown = true
+        void reportError(cause ?? error, 'error-screen').then((sent) => {
+            if (shown) reportCode = sent
+        })
+        return () => (shown = false)
+    })
 </script>
 
 <div class="error-state wb-cards" class:compact class:start={align === 'start'} role="alert">
@@ -127,16 +134,41 @@
                 <pre class="error-message">{message}</pre>
             </section>
 
-            <p class="report">
-                Still failing{reload ? ' after a reload' : ''}?
-                <!-- eslint-disable svelte/no-navigation-without-resolve -- a page on another site, which resolve() has no part in -->
-                <a href={reportHref} target="_blank" rel="noopener noreferrer">
-                    Report it on GitHub
-                    <FaExternalLinkAlt />
-                </a>
-                <!-- eslint-enable svelte/no-navigation-without-resolve -->
-                with this error.
-            </p>
+            {#if SENDS && currentPolicy().form}
+                <p class="report">
+                    Still failing{reload ? ' after a reload' : ''}?
+                    <button
+                        type="button"
+                        class="link"
+                        aria-haspopup="dialog"
+                        onclick={() => feedbackDesk.report({ title, message, code: reportCode })}
+                        >Report this problem</button
+                    >
+                </p>
+            {:else if SENDS}
+                {#if reportCode}
+                    <p class="report">
+                        This error was reported. Its code is <strong class="report-code"
+                            >{reportCode}</strong
+                        >.
+                    </p>
+                {/if}
+            {:else}
+                <p class="report">
+                    Still failing{reload ? ' after a reload' : ''}?
+                    <!-- eslint-disable svelte/no-navigation-without-resolve -- a page on another site, which resolve() has no part in -->
+                    <a
+                        href={githubIssueUrl(title, message, page.url.pathname)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Report it on GitHub
+                        <FaExternalLinkAlt />
+                    </a>
+                    <!-- eslint-enable svelte/no-navigation-without-resolve -->
+                    with this error.
+                </p>
+            {/if}
         {/if}
     </div>
 </div>
@@ -289,7 +321,8 @@
         font-size: var(--fs-small);
         color: var(--text-muted);
 
-        a {
+        a,
+        .link {
             display: inline-flex;
             align-items: center;
             gap: 0.3rem;
@@ -303,6 +336,18 @@
                 text-decoration: underline;
             }
         }
+    }
+    /* a way on within a sentence, drawn as the link it stands for */
+    .link {
+        padding: 0;
+        border: none;
+        font: inherit;
+        background: none;
+        cursor: pointer;
+    }
+    .report-code {
+        font-family: var(--font-mono);
+        user-select: all;
     }
     .compact .report {
         font-size: var(--fs-small);

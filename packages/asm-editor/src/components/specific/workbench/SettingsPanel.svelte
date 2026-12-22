@@ -37,6 +37,12 @@
     import { NO_PROGRAM_MESSAGE } from '#lib/workbench/WorkbenchSession.svelte.ts'
     import CollapsibleSection from './CollapsibleSection.svelte'
     import { useWorkbench } from './workbenchContext'
+    import { resolve } from '$app/paths'
+    import Button from '#cmp/shared/button/Button.svelte'
+    import UsageSwitch from '#cmp/feedback/UsageSwitch.svelte'
+    import { feedbackDesk } from '#lib/feedback/feedbackDesk.svelte.ts'
+    import { SENDS } from '#lib/telemetry/addresses.ts'
+    import { currentPolicy } from '#lib/telemetry/page.ts'
 
     interface Props {
         /** Shown but not changeable, for a host that offers the panel read only. */
@@ -63,6 +69,8 @@
         return label ? `Program · ${label}` : 'Program'
     })
     const sections: Partial<Record<SettingsTarget, HTMLElement>> = $state({})
+    /** What this page may send: an exam's Workbench and a framed one count nothing and have no form. */
+    const policy = currentPolicy()
 
     function decide(
         id: ProjectSettingId,
@@ -219,6 +227,26 @@
     >
         <ShortcutsSection visible={ui.activePanel === 'settings'} style="padding-top: 0.4rem" />
     </CollapsibleSection>
+    {#if SENDS && policy.counts}
+        <CollapsibleSection variant="outlined" id="settings:privacy" title="Privacy">
+            <div class="rows">
+                <UsageSwitch id="settings-usage" />
+                <p class="hint">
+                    <a href={resolve('/[page=privacy]', { page: 'privacy' })}
+                        >What the site sends and keeps</a
+                    >
+                </p>
+                {#if policy.form}
+                    <Button
+                        kind="secondary"
+                        size="sm"
+                        style="align-self: flex-start; margin: 0.4rem 0.6rem 0"
+                        onClick={() => feedbackDesk.write()}>Write to us</Button
+                    >
+                {/if}
+            </div>
+        </CollapsibleSection>
+    {/if}
     <CollapsibleSection
         variant="outlined"
         id="settings:theme"
@@ -247,6 +275,10 @@
         flex-direction: column;
         gap: 0.2rem;
         padding: 0.5rem;
+    }
+
+    .hint a {
+        color: var(--accent);
     }
 
     .hint {

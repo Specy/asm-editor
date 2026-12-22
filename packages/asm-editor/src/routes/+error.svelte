@@ -5,6 +5,7 @@
     import DefaultNavbar from '#cmp/shared/layout/DefaultNavbar.svelte'
     import ErrorState from '#cmp/shared/layout/ErrorState.svelte'
     import Page from '#cmp/shared/layout/Page.svelte'
+    import { takeFailure } from '#lib/telemetry/failure.ts'
 
     //a missing page is the reader's link or typing; anything else is the site's own failure
     const missing = $derived(page.status === 404)
@@ -29,17 +30,22 @@
             {/snippet}
         </ErrorState>
     {:else}
-        <ErrorState
-            code={String(page.status)}
-            title="Something went wrong"
-            pageTitle
-            error={page.error?.message}
-            reload
-        >
-            This page failed to load. Reloading it usually fixes that.
-            {#snippet actions()}
-                <ButtonLink href={resolve('/')} kind="secondary">Home</ButtonLink>
-            {/snippet}
-        </ErrorState>
+        <!-- another failure met from here keeps this page, and is an error of its own -->
+        {#key page.error}
+            {@const cause = takeFailure()}
+            <ErrorState
+                code={String(page.status)}
+                title="Something went wrong"
+                pageTitle
+                error={page.error?.message}
+                {cause}
+                reload
+            >
+                This page failed to load. Reloading it usually fixes that.
+                {#snippet actions()}
+                    <ButtonLink href={resolve('/')} kind="secondary">Home</ButtonLink>
+                {/snippet}
+            </ErrorState>
+        {/key}
     {/if}
 </Page>

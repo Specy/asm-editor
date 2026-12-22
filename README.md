@@ -108,6 +108,16 @@ pnpm changed --since HEAD # only what is not committed yet
 
 Before a change is done, run the whole checks, as CI does: `pnpm format:check`, `pnpm lint`, `pnpm check` and `pnpm test`.
 
+## What the site sends
+
+Nothing, unless a build is given the addresses of two servers of specy.app, both or neither:
+
+```bash
+PUBLIC_COLLECTOR_ORIGIN=https://collector.specy.app PUBLIC_FEEDBACK_ORIGIN=https://feedback.specy.app pnpm build
+```
+
+Such a build counts how it is used and reports its errors, has the form people write to the makers in, and says so on `/privacy` ([ADR 0081](./docs/adr/0081-the-site-counts-its-use-only-where-it-can-be-turned-off.md)). Every event is in `packages/asm-editor/src/lib/telemetry/names.ts`. Whoever adds one, or changes what is sent, reads the Privacy page again and changes its date. A fork builds with neither, and offers GitHub's issues for a problem.
+
 ## Repository layout
 
 The repository is a pnpm workspace:

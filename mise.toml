@@ -5,7 +5,7 @@
 # The engines floor of the root package.json.
 node = "24.11.0"
 # Keep in step with `packageManager` in package.json.
-pnpm = "12.7.0"
+pnpm = "12.17.0"
 # MARS and RARS compile to JavaScript with TeaVM through Maven.
 java = "temurin-21"
 maven = "3.9"

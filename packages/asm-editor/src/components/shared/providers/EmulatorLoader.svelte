@@ -11,6 +11,8 @@
     import type { BuildInput } from '#lib/projectFiles.ts'
     import { setAudioPreferences } from '#lib/languages/peripherals/audio/audioContext.ts'
     import { preferencesStore } from '#stores/preferencesStore.svelte.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     // Define the props the component expects
     interface Props {
@@ -59,7 +61,10 @@
             emulator = emulatorInstance
         },
         //the {:catch} below shows a Core that failed to load; the reason goes to the console
-        (error) => console.error('Could not load the emulator', error)
+        (error) => {
+            console.error('Could not load the emulator', error)
+            emit('emulator.failed', { detail: detailWord(language) })
+        }
     )
 
     onDestroy(() => {

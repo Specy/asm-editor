@@ -19,6 +19,23 @@ export function isEmbedBuiltMessage(data: unknown): data is EmbedBuiltMessage {
 }
 
 /**
+ * The embed's program was run, and on which instruction set. It is told only to a page of ours, which
+ * counts it among its Usage Events: a frame counts nothing itself (lib/telemetry/pagePolicy.ts).
+ */
+export const EMBED_RUN_MESSAGE = 'asm-editor:embed-run'
+
+export type EmbedRunMessage = { type: typeof EMBED_RUN_MESSAGE; language: string }
+
+export function isEmbedRunMessage(data: unknown): data is EmbedRunMessage {
+    return (
+        typeof data === 'object' &&
+        data !== null &&
+        (data as EmbedRunMessage).type === EMBED_RUN_MESSAGE &&
+        typeof (data as EmbedRunMessage).language === 'string'
+    )
+}
+
+/**
  * The embed's editor is drawn and its emulator loaded: it can be typed into and built. A page that
  * shows the code as a plain block while the frame loads may put the frame in its place now.
  */
