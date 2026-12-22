@@ -315,12 +315,17 @@
     //a message written here can take the open Project with it, when the person asks for that
     $effect(() => {
         if (status !== 'loaded') return
+        const open = project
         return feedbackDesk.offer({
-            project,
+            project: open,
             facts: () => ({
-                instructionSet: project.language,
-                shared: project.id === SHARE_ID,
+                instructionSet: open.language,
+                shared: open.id === SHARE_ID,
                 debugging: session?.debugSession ?? false
+            }),
+            archive: async () => ({
+                name: projectArchiveName(open.name),
+                bytes: await projectToArchive(open)
             })
         })
     })

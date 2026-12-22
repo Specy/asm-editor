@@ -13,16 +13,16 @@
 
     $effect(() => {
         if (!SENDS || !feedbackDesk.open || asked) return
+        const failed = () => {
+            asked = false
+            feedbackDesk.open = false
+            toast.error('The form didn’t load. Check your connection and try again.')
+        }
+        //not asked for without a connection: the browser would remember that it failed, and fail
+        //every later press too
+        if (!navigator.onLine) return failed()
         asked = true
-        import('./FeedbackWindow.svelte').then(
-            (module) => (Window = module.default),
-            () => {
-                //no connection: the next press asks again
-                asked = false
-                feedbackDesk.open = false
-                toast.error('The form didn’t load. Check your connection and try again.')
-            }
-        )
+        import('./FeedbackWindow.svelte').then((module) => (Window = module.default), failed)
     })
 </script>
 

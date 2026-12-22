@@ -10,11 +10,18 @@
      *   site's last errors, which the line at its foot says.
      * - A message that could not be sent stays as it was written, and trying again sends the same
      *   one, so a lost answer never makes two. A problem can then go to GitHub instead.
+     * - What sends it comes with the window, not at Send: code asked for with no connection stays
+     *   failed in the browser until the page is loaded again, and the message would be lost.
      */
     import { tick } from 'svelte'
     import { resolve } from '$app/paths'
     import { version } from '$app/env'
-    import type { FeedbackErrorCode } from '@specy/specy-client/feedback'
+    import {
+        createFeedbackClient,
+        deviceDetails,
+        FEEDBACK_LIMITS,
+        type FeedbackErrorCode
+    } from '@specy/specy-client/feedback'
     import FloatingContainer from '#cmp/shared/layout/FloatingContainer.svelte'
     import Button from '#cmp/shared/button/Button.svelte'
     import CopyButton from '#cmp/shared/button/CopyButton.svelte'
@@ -26,7 +33,11 @@
     import FaCheck from '~icons/fa-solid/check'
     import FaCopy from '~icons/fa-solid/copy'
     import FaExternalLinkAlt from '~icons/fa-solid/external-link-alt'
-    import { feedbackDesk, type Draft } from '#lib/feedback/feedbackDesk.svelte.ts'
+    import {
+        feedbackDesk,
+        type Draft,
+        type OpenProject
+    } from '#lib/feedback/feedbackDesk.svelte.ts'
     import {
         draftOf,
         emailLooksRight,
@@ -43,7 +54,6 @@
     import { getSender } from '#lib/telemetry/start.ts'
     import { ScopedTheme } from '#stores/themeStore.svelte.ts'
     import { copyText } from '#lib/utils.ts'
-    import type { Project } from '#lib/Project.svelte.ts'
 
     const KIND_LABELS: Record<MessageKind, string> = {
         bug: 'Problem',
@@ -102,14 +112,11 @@
     const NO_TEXT = 'Write your message first.'
     const WRONG_EMAIL = 'Check your email address or leave the field blank.'
 
-    /** A Project as the file its page exports, or `null` when it is too large to send. */
-    async function projectFile(project: Project, limit: number): Promise<File | null> {
-        const { projectArchiveName, projectToArchive } = await import('#lib/projectArchive.ts')
-        const bytes = await projectToArchive(project)
-        if (bytes.byteLength > limit) return null
-        return new File([bytes], projectArchiveName(project.name), {
-            type: 'application/octet-stream'
-        })
+    /** The open Project as the file its page exports, or `null` when it is too large to send. */
+    async function projectFile(open: OpenProject): Promise<File | null> {
+        const { name, bytes } = await open.archive()
+        if (bytes.byteLength > FEEDBACK_LIMITS.bytes) return null
+        return new File([bytes], name, { type: 'application/octet-stream' })
     }
 
     /**
@@ -153,25 +160,20 @@
             email: feedbackDesk.email
         }
         const { subject } = message
-        const project = attaches ? message.attached : null
+        const attached = attaches ? openProject : null
         const editor = openProject?.facts() ?? {}
         message.problem = ''
         message.wrong = null
         message.unsent = false
         message.sending = true
         try {
-            const [client, sender] = await Promise.all([
-                import('@specy/specy-client/feedback'),
-                getSender(pageFacts)
-            ])
-            const of = JSON.stringify([written, subject, project !== null])
+            const sender = await getSender(pageFacts)
+            const of = JSON.stringify([written, subject, attached !== null])
             //a Project's Files are replaced whenever they change, so the same ones are the same message
-            const files = project?.files ?? null
+            const files = attached?.project.files ?? null
             if (message.prepared?.of !== of || message.prepared.files !== files) {
-                const file = project
-                    ? await projectFile(project, client.FEEDBACK_LIMITS.bytes)
-                    : null
-                if (project && !file) {
+                const file = attached ? await projectFile(attached) : null
+                if (attached && !file) {
                     message.attached = null
                     message.wrong = 'project'
                     message.problem =
@@ -181,11 +183,11 @@
                 message.prepared = {
                     of,
                     files,
-                    request: client.createFeedbackClient({ origin: FEEDBACK_ORIGIN }).prepare(
+                    request: createFeedbackClient({ origin: FEEDBACK_ORIGIN }).prepare(
                         draftOf(subject, written, {
                             build: version,
                             editor,
-                            device: client.deviceDetails()
+                            device: deviceDetails()
                         }),
                         file ? [file] : [],
                         { errors: sender?.recentErrors() ?? null }

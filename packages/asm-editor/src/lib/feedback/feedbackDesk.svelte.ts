@@ -49,6 +49,8 @@ export type OpenProject = {
     project: Project
     /** What the message says of the editor: never the Project's name, its files or its code. */
     facts: () => Record<string, string | number | boolean>
+    /** The Project as the file its page exports, made by the page, which has the code for it already. */
+    archive: () => Promise<{ name: string; bytes: Uint8Array<ArrayBuffer> }>
 }
 
 class FeedbackDesk {

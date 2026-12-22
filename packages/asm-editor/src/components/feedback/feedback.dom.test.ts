@@ -36,11 +36,13 @@ vi.hoisted(() => {
 })
 
 import ErrorState from '#cmp/shared/layout/ErrorState.svelte'
+import FeedbackHost from './FeedbackHost.svelte'
 import FeedbackWindow from './FeedbackWindow.svelte'
-import { feedbackDesk } from '#lib/feedback/feedbackDesk.svelte.ts'
+import { feedbackDesk, type OpenProject } from '#lib/feedback/feedbackDesk.svelte.ts'
 import { getSender } from '#lib/telemetry/start.ts'
 import { pageFacts } from '#lib/telemetry/page.ts'
-import { makeProject } from '#lib/Project.svelte.ts'
+import { makeProject, type Project } from '#lib/Project.svelte.ts'
+import { projectArchiveName, projectToArchive } from '#lib/projectArchive.ts'
 
 type Sent = { url: string; body: unknown }
 let sent: Sent[] = []
@@ -74,6 +76,15 @@ function show(error: Error) {
     )
     flushSync()
 }
+/** A Project as the editor's page offers it. */
+const opened = (project: Project, facts: Record<string, string> = {}): OpenProject => ({
+    project,
+    facts: () => facts,
+    archive: async () => ({
+        name: projectArchiveName(project.name),
+        bytes: await projectToArchive(project)
+    })
+})
 const reported = () => document.querySelector('.report')?.textContent?.replace(/\s+/g, ' ').trim()
 const submission = (): Record<string, unknown> => {
     const form = sent.find(({ url }) => url.startsWith('https://feedback'))?.body
@@ -166,9 +177,25 @@ it('keeps a message that could not be sent, offers GitHub for a problem, and sen
     expect(submission()).toMatchObject({ idempotencyKey: first })
 })
 
+it('does not ask for the window without a connection, and opens it once there is one', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    mounted.push(mount(FeedbackHost, { target: document.body }))
+    feedbackDesk.write()
+    flushSync()
+    expect(feedbackDesk.open).toBe(false)
+
+    online.mockReturnValue(true)
+    feedbackDesk.write()
+    await vi.waitFor(() => {
+        flushSync()
+        expect(document.querySelector('.feedback form')).not.toBeNull()
+    })
+    online.mockRestore()
+})
+
 it('attaches the open project only when it is ticked', async () => {
     const project = makeProject({ name: 'My secret project', language: 'MIPS', code: 'li $v0, 10' })
-    feedbackDesk.offer({ project, facts: () => ({ instructionSet: project.language }) })
+    feedbackDesk.offer(opened(project, { instructionSet: project.language }))
     feedbackDesk.write('bug')
     await openWindow()
     type(field('textarea'), 'The program ends early.')
@@ -194,7 +221,7 @@ it('attaches the open project only when it is ticked', async () => {
 it('keeps the tick to the project it was given for', async () => {
     const first = makeProject({ name: 'First', language: 'MIPS', code: '' })
     const second = makeProject({ name: 'Second', language: 'MIPS', code: '' })
-    feedbackDesk.offer({ project: first, facts: () => ({}) })
+    feedbackDesk.offer(opened(first))
     feedbackDesk.write('bug')
     await openWindow()
     type(field('textarea'), 'About the first project.')
@@ -203,7 +230,7 @@ it('keeps the tick to the project it was given for', async () => {
     expect(field('.attach [role="switch"]').getAttribute('aria-checked')).toBe('true')
 
     feedbackDesk.open = false
-    feedbackDesk.offer({ project: second, facts: () => ({}) })
+    feedbackDesk.offer(opened(second))
     feedbackDesk.write('bug')
     flushSync()
     expect(field<HTMLTextAreaElement>('textarea').value).toBe('About the first project.')
@@ -212,7 +239,7 @@ it('keeps the tick to the project it was given for', async () => {
 
 it('sends the same message again with the project attached, and the project ticked even if its page is left', async () => {
     const project = makeProject({ name: 'Mine', language: 'MIPS', code: 'nop' })
-    const withdraw = feedbackDesk.offer({ project, facts: () => ({}) })
+    const withdraw = feedbackDesk.offer(opened(project))
     feedbackDesk.write('bug')
     await openWindow()
     type(field('textarea'), 'It ends early here.')
