@@ -24,7 +24,7 @@
         "@specy/mips": "workspace:*",
         "@specy/risc-v": "workspace:*",
         "@specy/s68k": "workspace:*",
-        "@specy/specy-client": "0.2.0-beta.22",
+        "@specy/specy-client": "0.2.0",
         "@specy/x86": "workspace:*",
         "@specy/z80": "link:../z80/packages/z80-machine",
         "@ungap/structured-clone": "^1.4.0",

@@ -221,8 +221,8 @@ importers:
         specifier: workspace:*
         version: link:../m68k/ts-lib
       '@specy/specy-client':
-        specifier: 0.2.0-beta.22
-        version: 0.2.0-beta.22
+        specifier: 0.2.0
+        version: 0.2.0
       '@specy/x86':
         specifier: workspace:*
         version: link:../x86/blink-js
@@ -2040,8 +2040,8 @@ packages:
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
 
-  '@specy/specy-client@0.2.0-beta.22':
-    resolution: {integrity: sha512-5VrRqfWhpvU+qAwp3yNo2PYBBTsp0y2TZwZLfCkK9Hal1NvwXOzE2pnuvzzDqbAM8aZ2nty8UH8g/7e0rx0ocA==}
+  '@specy/specy-client@0.2.0':
+    resolution: {integrity: sha512-8E0GWHFsQJEiJPkSj8uXnWs7R5JnBKwBX6tQtQXxsusSvn/xYjkkCmvtDp4jw/7Ie27JBVbMmJlKjJVHEWUvGw==}
     hasBin: true
 
   '@speed-highlight/core@1.2.24':
@@ -5708,7 +5708,7 @@ snapshots:
 
   '@sindresorhus/is@7.2.0': {}
 
-  '@specy/specy-client@0.2.0-beta.22':
+  '@specy/specy-client@0.2.0':
     dependencies:
       '@orpc/client': 2.0.0-beta.53
       '@orpc/contract': 2.0.0-beta.53
@@ -5981,6 +5981,14 @@ snapshots:
       magic-string: 0.30.21
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@1.4.0(@types/node@22.20.5)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(sass@1.108.0)(tsx@4.23.15)(typescript@6.0.3)(unrun@0.2.39)(yaml@2.9.1)'
+
+  '@vitest/mocker@3.2.7(@voidzero-dev/vite-plus-core@1.4.0(@types/node@26.6.6)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(sass@1.108.0)(tsx@4.23.15)(typescript@6.0.3)(unrun@0.2.39)(yaml@2.9.1))':
+    dependencies:
+      '@vitest/spy': 3.2.7
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: '@voidzero-dev/vite-plus-core@1.4.0(@types/node@26.6.6)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(sass@1.108.0)(tsx@4.23.15)(typescript@6.0.3)(unrun@0.2.39)(yaml@2.9.1)'
 
   '@vitest/mocker@5.0.5(@voidzero-dev/vite-plus-core@1.4.0(@types/node@26.6.6)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(sass@1.108.0)(tsx@4.23.15)(typescript@6.0.3)(unrun@0.2.39)(yaml@2.9.1))':
     dependencies:
