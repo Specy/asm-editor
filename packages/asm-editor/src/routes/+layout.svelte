@@ -18,6 +18,7 @@
     import { currentPolicy, pageFacts } from '#lib/telemetry/page.ts'
     import { ScreenTime } from '#lib/telemetry/screenTime.ts'
     import { flushCounts, hearEarly, startWhenIdle } from '#lib/telemetry/start.ts'
+    import { watchCodeNotFound } from '#lib/newVersion.ts'
     import { navigationStore } from '#stores/navigationStore.ts'
     import { toAbsoluteUrl } from '#lib/seo.ts'
     import { twinPathname } from '#lib/twins/urls.ts'
@@ -52,6 +53,8 @@
         // src/service-worker/index.ts — no manual registration needed here.
         metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     })
+    //code a deploy took away while the page was open: a reload is offered
+    onMount(watchCodeNotFound)
     beforeNavigate((p) => {
         if (p.shallow && p.type === 'goto') return
         if (!p.to || !p.from) return

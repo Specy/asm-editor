@@ -4,6 +4,7 @@
     import { fly } from 'svelte/transition'
     import { DUR_BASE, motion } from '#src/styles/motion.ts'
     import FaTimes from '~icons/fa-solid/times'
+    import Button from '#cmp/shared/button/Button.svelte'
     import IconButton from '#cmp/shared/button/IconButton.svelte'
     import { tooltip } from '#cmp/shared/floating/tooltip.svelte.ts'
     import StatusDot from '#cmp/shared/misc/StatusDot.svelte'
@@ -57,15 +58,23 @@
             <div class="toast-text">
                 {$toast.message}
             </div>
-            <div class="toast-progress">
-                <div
-                    class="toast-progress-bar keeps-moving"
-                    style={`
+            {#if $toast.action}
+                <div class="toast-action">
+                    <Button size="sm" onClick={$toast.action.run}>{$toast.action.label}</Button>
+                </div>
+            {/if}
+            <!-- one that stays has no time to run down -->
+            {#if $toast.duration !== null}
+                <div class="toast-progress">
+                    <div
+                        class="toast-progress-bar keeps-moving"
+                        style={`
 					animation-duration: ${$toast.duration}ms; 
 					background-color: ${$toast.color};
 				`}
-                ></div>
-            </div>
+                    ></div>
+                </div>
+            {/if}
         </div>
     {:else}
         <div
@@ -144,6 +153,12 @@
         display: flex;
         overflow-y: auto;
         white-space: pre-wrap;
+    }
+    .toast-action {
+        display: flex;
+        flex: none;
+        justify-content: flex-end;
+        padding: 0 0.75rem 0.7rem;
     }
     /* run down the tray's bottom edge, clipped by its corners */
     .toast-progress {
