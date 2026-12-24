@@ -3,6 +3,14 @@ import { OutdatedIndexError } from './outdatedIndex'
 import type { AnsweredCouples } from './queryModifiers'
 import { searchClient, type SearchAnswer, type SearchResult } from './searchClient.svelte'
 import type { SearchScope } from './scope'
+import { emit } from '../telemetry/emit'
+
+/** How long an answer stands before the query counts as a search, and not a word half typed. */
+const SEARCHED_AFTER_MS = 2000
+
+/** A scope as a Usage Event says it: `docs-mips`, `courses` or `site`. */
+const scopeWord = (scope: SearchScope) =>
+    scope.kind === 'language' ? `docs-${scope.language.toLowerCase()}` : scope.kind
 
 const NO_COUPLES: AnsweredCouples = { query: '', couples: [] }
 
@@ -65,6 +73,8 @@ export class LiveSearch {
 
     /** The reader has started on the results. */
     private held = false
+    /** The query counted last. */
+    private counted = ''
     /** Counts the searches asked for and the queries typed: an older answer is dropped. */
     private generation = 0
     /** The generation of the search under way, if one is. */
@@ -97,6 +107,12 @@ export class LiveSearch {
         })
 
         $effect(() => {
+            if (!this.searched || this.failed) return
+            const timer = setTimeout(() => this.count(), SEARCHED_AFTER_MS)
+            return () => clearTimeout(timer)
+        })
+
+        $effect(() => {
             const scope = source.scope()
             if (!scope) return
             this.refreshKey(scope)
@@ -107,6 +123,18 @@ export class LiveSearch {
     /** The reader has started on the results: they stay as they are until the query changes. */
     hold() {
         this.held = true
+        this.count()
+    }
+
+    /**
+     * Counts the query shown, once, as the reader starts on its results or its answer has stood for a
+     * while: its scope and how many results, never what was typed.
+     */
+    private count() {
+        const scope = untrack(this.source.scope)
+        if (!scope || !this.searched || this.failed || this.counted === this.searched) return
+        this.counted = this.searched
+        emit('docs.searched', { detail: scopeWord(scope), value: this.results.length })
     }
 
     /**

@@ -21,6 +21,8 @@
     import PageMeta from '#cmp/shared/layout/PageMeta.svelte'
     import { breadcrumbLd, lectureLd, withSiteName } from '#lib/seo.ts'
     import LectureInstructions from '#cmp/content/LectureInstructions.svelte'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { lectureWord } from '#lib/telemetry/names.ts'
 
     interface Props {
         data: PageData & { content: string }
@@ -78,6 +80,13 @@
     })
 
     let currentLectureName = $derived(page.params.lectureId)
+    //the same component shows the next lecture, so each is counted as it comes, with its course: many
+    //lectures are taught in several under one name
+    $effect(() => {
+        const { courseId, lectureId } = page.params
+        if (courseId && lectureId)
+            emit('lecture.viewed', { detail: lectureWord(courseId, lectureId) })
+    })
 
     let currentModuleName = $derived(page.params.moduleId)
 

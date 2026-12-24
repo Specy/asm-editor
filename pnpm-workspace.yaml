@@ -34,3 +34,6 @@ allowBuilds:
     onnxruntime-node: false
     # Only prints a compatibility note for its CLI.
     protobufjs: false
+
+minimumReleaseAgeExclude:
+    - '@specy/specy-client@0.2.0'

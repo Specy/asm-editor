@@ -32,6 +32,8 @@
     import '#cmp/specific/workbench/workbench.css'
     import ShareMenu from '#cmp/shared/menu/ShareMenu.svelte'
     import { readShareStart, resolveShareStartup, type ShareStartAction } from '#lib/shareStart.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     let examples = $state<Example[]>([])
     let status = $state<'loading' | 'loaded' | 'error'>('loading')
@@ -104,6 +106,9 @@
     $effect(() => {
         void selected?.id
         dirty = false
+    })
+    $effect(() => {
+        if (selected) emit('example.opened', { detail: detailWord(selected.id) })
     })
 
     async function choose(id: string) {

@@ -47,6 +47,7 @@
     } from '#lib/exam.ts'
     import { serializer } from '#lib/json.ts'
     import Editor from '#cmp/specific/project/Editor.svelte'
+    import { emit } from '#lib/telemetry/emit.ts'
 
     type Settings = {
         title: string
@@ -205,6 +206,7 @@
         const url = createExamSessionLink(payload)
         const copied = await copyText(url, 'Exam link')
         uncopiedExamUrl = copied ? '' : url
+        emit('exam.link.created')
         return copied
     }
 </script>

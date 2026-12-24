@@ -9,11 +9,18 @@
     import FaDonate from '~icons/fa-solid/heart'
     import { resolve } from '$app/paths'
     import { tooltip } from '#cmp/shared/floating/tooltip.svelte.ts'
+    import { feedbackDesk } from '#lib/feedback/feedbackDesk.svelte.ts'
+    import { SENDS } from '#lib/telemetry/addresses.ts'
+    import { currentPolicy } from '#lib/telemetry/page.ts'
+    import { onMount } from 'svelte'
     interface Props {
         pages?: RegExp[]
     }
 
     let { pages = [] }: Props = $props()
+    /** Whether this page has the form: known in the browser only, where it may be in a frame. */
+    let writes = $state(SENDS)
+    onMount(() => (writes = SENDS && currentPolicy().form))
     /** More rows than the tallest footer, a phone's, has room for; the rest are cut off. */
     const HEX_ROWS = Array.from({ length: 12 }, (_, i) => 7 + i)
 </script>
@@ -48,7 +55,19 @@
                         <div>Specy</div>
                     </div>
                 </a>
-                <a href={resolve('/changelog')}> Changelog </a>
+                <div class="text-links">
+                    <a href={resolve('/changelog')}>Changelog</a>
+                    {#if writes}
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            onclick={() => feedbackDesk.write()}>Write to us</button
+                        >
+                    {/if}
+                    {#if SENDS}
+                        <a href={resolve('/[page=privacy]', { page: 'privacy' })}>Privacy</a>
+                    {/if}
+                </div>
                 <div class="icon-wrapper">
                     <a
                         class="icon"
@@ -113,6 +132,28 @@
     }
     a:hover {
         color: var(--accent);
+    }
+
+    .text-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.3rem 1.25rem;
+
+        /* opens the window to write in, drawn as the links beside it */
+        button {
+            padding: 0;
+            border: none;
+            font: inherit;
+            color: var(--primary-text);
+            background: none;
+            cursor: pointer;
+            transition: color var(--dur-fast) ease-in-out;
+
+            &:hover {
+                color: var(--accent);
+            }
+        }
     }
 
     .icon-wrapper {

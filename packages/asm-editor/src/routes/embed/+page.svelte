@@ -7,8 +7,10 @@
     import {
         EMBED_BUILT_MESSAGE,
         EMBED_READY_MESSAGE,
+        EMBED_RUN_MESSAGE,
         type EmbedBuiltMessage,
-        type EmbedReadyMessage
+        type EmbedReadyMessage,
+        type EmbedRunMessage
     } from '#lib/content/embedMessages.ts'
     import {
         type AvailableLanguages,
@@ -58,6 +60,8 @@
     } from '#lib/content/embedUrl.ts'
 
     import { sourceLanguage } from '#lib/sourceCompilation/records.ts'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     /** A switch of the builder, each a setting of the URL it writes. */
     type EmbedSwitch = {
@@ -177,6 +181,11 @@
     )
     const shareText = $derived(shareFormat === 'link' ? generatedCode : generatedIframeCode)
     const shareName = $derived(shareFormat === 'link' ? 'Embed link' : 'Embed HTML')
+    async function copyEmbed() {
+        const copied = await copyText(shareText, shareName)
+        if (copied) emit('embed.link.created', { detail: detailWord(settings.language) })
+        return copied
+    }
     let timeoutId: ReturnType<typeof setTimeout> | undefined
     onMount(() => {
         inIframe = window.self !== window.top
@@ -339,6 +348,18 @@
     function announceReady() {
         if (!inIframe) return
         window.parent.postMessage({ type: EMBED_READY_MESSAGE } satisfies EmbedReadyMessage, '*')
+    }
+
+    /** A Playground of ours says its program ran, for the lecture round it to count. */
+    function announceRun() {
+        if (!framedByUs) return
+        window.parent.postMessage(
+            {
+                type: EMBED_RUN_MESSAGE,
+                language: settings.language
+            } satisfies EmbedRunMessage,
+            window.location.origin
+        )
     }
 
     //a frame whose panels wait for a Build tells the page around it when they come and go, so a
@@ -563,7 +584,7 @@
                             <CopyButton
                                 style="width: 100%"
                                 disabled={!generatedCode}
-                                copy={() => copyText(shareText, shareName)}
+                                copy={copyEmbed}
                             >
                                 <Icon size="small"><FaCopy /></Icon>
                                 Copy
@@ -626,6 +647,7 @@
                         language={settings.language}
                         forceMemoryRight={true}
                         onReady={announceReady}
+                        onRun={announceRun}
                         dockActions={settings.openButton
                             ? [
                                   {

@@ -166,7 +166,13 @@ jobs:
             # x86 Core from the artifact.
             - run: pnpm exec vp run asm-editor-monorepo#build:examples
             - run: pnpm exec vp run --ignore-depends-on asm-editor#build:example-outputs
+            # Where the published site sends its usage counts, error reports and messages (ADR 0081): the
+            # repository's variables, which nothing reads until they are set. A pull request's
+            # preview is given neither, since those servers take only the site's own address.
             - run: pnpm exec vp run --ignore-depends-on asm-editor#build
+              env:
+                  PUBLIC_COLLECTOR_ORIGIN: ${{ github.event_name == 'push' && vars.PUBLIC_COLLECTOR_ORIGIN || '' }}
+                  PUBLIC_FEEDBACK_ORIGIN: ${{ github.event_name == 'push' && vars.PUBLIC_FEEDBACK_ORIGIN || '' }}
             - if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
               uses: actions/upload-artifact@v7
               with:
@@ -213,3 +219,11 @@ jobs:
                   # main is the production branch; a pull request deploys as its own branch, and
                   # the commit is its head, not the merge commit the run checked out.
                   command: pages deploy ./build/ --project-name=asm-editor --branch=${{ github.head_ref || github.ref_name }} --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
+            # The build's source maps, for the owner's Dashboard to read an error report's stack with.
+            - if: github.event_name == 'push' && vars.PUBLIC_COLLECTOR_ORIGIN != ''
+              working-directory: packages/asm-editor
+              run: pnpm exec specy-maps upload --app asm-editor --build "$(node -p "require('../../build/_app/version.json').version")" --dir ../../build --bucket specy-maps
+              env:
+                  SPECY_MAPS_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+                  SPECY_MAPS_ACCESS_KEY_ID: ${{ secrets.SPECY_MAPS_ACCESS_KEY_ID }}
+                  SPECY_MAPS_SECRET_ACCESS_KEY: ${{ secrets.SPECY_MAPS_SECRET_ACCESS_KEY }}

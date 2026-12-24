@@ -4,6 +4,8 @@ import { blogCatalog } from '#lib/blog/catalog.server.ts'
 import { aliasTarget } from '#lib/documentation/instructions/aliases.ts'
 import { INSTRUCTION_PAGES, instructionPathname } from '#lib/documentation/instructions/pages.ts'
 import { DOCUMENTATION_LANGUAGES } from '#lib/search/scope.ts'
+import { PRIVACY_PATH } from '#lib/feedback/privacyPath.ts'
+import { SENDS } from '#lib/telemetry/addresses.ts'
 
 export const prerender = true
 
@@ -106,7 +108,9 @@ function escapeXml(value: string) {
  * without one, since a build date on every URL tells a crawler nothing.
  */
 export const GET = async () => {
-    const routes = [...staticRoutes(), ...courseRoutes(), ...instructionRoutes()]
+    // The Privacy page has a parameter only so that a build that sends nothing can leave it out.
+    const privacy = SENDS ? [PRIVACY_PATH] : []
+    const routes = [...staticRoutes(), ...privacy, ...courseRoutes(), ...instructionRoutes()]
     const blogDates = new Map(
         blogCatalog.posts.map((post) => [post.pathname, post.dateUpdated ?? post.datePublished])
     )

@@ -11,7 +11,13 @@
     import Footer from '#cmp/shared/layout/Footer.svelte'
     import { onMount } from 'svelte'
     import { ScopedTheme, ThemeStore } from '#stores/themeStore.svelte.ts'
-    import { beforeNavigate } from '$app/navigation'
+    import { afterNavigate, beforeNavigate } from '$app/navigation'
+    import { browser } from '$app/env'
+    import FeedbackHost from '#cmp/feedback/FeedbackHost.svelte'
+    import { emit, onSight } from '#lib/telemetry/emit.ts'
+    import { currentPolicy, pageFacts } from '#lib/telemetry/page.ts'
+    import { ScreenTime } from '#lib/telemetry/screenTime.ts'
+    import { flushCounts, hearEarly, startWhenIdle } from '#lib/telemetry/start.ts'
     import { navigationStore } from '#stores/navigationStore.ts'
     import { toAbsoluteUrl } from '#lib/seo.ts'
     import { twinPathname } from '#lib/twins/urls.ts'
@@ -51,6 +57,38 @@
         if (!p.to || !p.from) return
 
         navigationStore.navigatingTo(p.to.url.pathname, p.from.url.pathname, p.to.url.searchParams)
+    })
+
+    //what the site sends, how it is used and its errors (lib/telemetry): nothing, in a build given no
+    //addresses, and errors alone in an exam or a frame
+    if (browser) {
+        hearEarly()
+        onSight(() => ({ screen: pageFacts.screen(), counts: currentPolicy().counts }))
+    }
+    const screenTime = browser ? new ScreenTime(emit, document) : null
+    onMount(() => {
+        const stopTime = screenTime?.start()
+        const stopWaiting = startWhenIdle(pageFacts)
+        const installed = () => emit('app.installed')
+        window.addEventListener('appinstalled', installed)
+        return () => {
+            stopTime?.()
+            stopWaiting()
+            window.removeEventListener('appinstalled', installed)
+        }
+    })
+    afterNavigate((navigation) => {
+        //a step within a page, as a change of its query, is not another page, nor is a shared Project
+        //given its own address as it is saved
+        const { from, to } = navigation
+        const samePage =
+            navigation.type !== 'enter' &&
+            (from?.url.pathname === to?.url.pathname ||
+                (from?.route.id === '/projects/[project]' && to?.route.id === from.route.id))
+        if (samePage) return
+        const { counts } = currentPolicy()
+        screenTime?.reached(pageFacts.screen(), counts)
+        if (!counts) flushCounts()
     })
 
     const color = ThemeStore.theme.secondary
@@ -107,6 +145,8 @@
                     /^\/documentation$/
                 ]}
             />
+            <!-- the window a person writes to the makers in, opened from anywhere on the site -->
+            <FeedbackHost />
         </PromptProvider>
     </ErrorLogger>
 </ThemeProvider>

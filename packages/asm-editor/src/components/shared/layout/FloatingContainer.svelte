@@ -15,12 +15,22 @@
     interface Props {
         visible: boolean
         title: string
+        /** Whether the page under it is out of reach while it is open, for a caller that keeps the
+         *  keyboard in it. */
+        modal?: boolean
         style?: string
         header?: import('svelte').Snippet
         children?: import('svelte').Snippet
     }
 
-    let { visible = $bindable(), title, style = '', header, children }: Props = $props()
+    let {
+        visible = $bindable(),
+        title,
+        modal = false,
+        style = '',
+        header,
+        children
+    }: Props = $props()
 
     $effect(() => {
         if (!visible) return
@@ -45,7 +55,14 @@
     <div class="band band-right"></div>
     <div class="band band-below"></div>
     <!-- on the Cards' tokens (`wb-cards`), so that what it holds is drawn as in a Workbench panel -->
-    <div class="floating-container wb-cards" class:hidden={!visible} {style}>
+    <div
+        class="floating-container wb-cards"
+        class:hidden={!visible}
+        {style}
+        role="dialog"
+        aria-label={title}
+        aria-modal={modal ? 'true' : undefined}
+    >
         <div class="floating-container-header">
             <div class="title">{title}</div>
             {@render header?.()}

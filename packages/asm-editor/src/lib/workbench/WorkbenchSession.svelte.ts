@@ -1,6 +1,9 @@
 import { tick, untrack } from 'svelte'
 import type monaco from 'monaco-editor'
 import { programBuildSources } from '#lib/buildSources.ts'
+import { emit } from '#lib/telemetry/emit.ts'
+import { detailWord } from '#lib/telemetry/names.ts'
+import { reportError } from '#lib/telemetry/start.ts'
 import { RUNTIME_NAMESPACE } from '#lib/runtimeAbi.ts'
 import {
     linksX86StartUnit,
@@ -315,6 +318,11 @@ export type WorkbenchSessionPanels = {
 
 /** A Search panel row's match, as the session opens it: a 0-based line and offset, its text. */
 type SearchMatch = { line: number; column: number; text: string; range: SearchRange | undefined }
+
+/** Whether a key was pressed in a window of the site's own over the Workbench, which keeps its keys. */
+function ownsKeys(e: KeyboardEvent): boolean {
+    return e.target instanceof Element && e.target.closest('[data-owns-keys]') !== null
+}
 
 /**
  * The state and the actions of one Project being edited, built and debugged: everything the project
@@ -1279,6 +1287,8 @@ export class WorkbenchSession {
             (error: unknown) => {
                 console.error('Could not load the emulator', error)
                 this.coreStatus = 'failed'
+                emit('emulator.failed', { detail: this.languageWord })
+                void reportError(error, 'emulator')
                 throw error
             }
         )
@@ -4424,6 +4434,14 @@ export class WorkbenchSession {
         this.project.recordBuild(makeBuildRecord(sources, path, fileSystem.files[path], outputs))
     }
 
+    /** Counts a source compiled, C or C++ by its name's ending, with how many errors it had. */
+    private countCompiled(path: string) {
+        emit('source.compiled', {
+            detail: /\.c$/i.test(path) ? 'c' : 'cpp',
+            value: this.sourceDiagnostics.filter((d) => d.severity === 'error').length
+        })
+    }
+
     async compileDisplayedSource(origin = this.groups[0]) {
         const path = origin.compilablePath
         if (origin.sourceCompileDisabled || !path) return
@@ -4448,6 +4466,7 @@ export class WorkbenchSession {
             })
             if (!result) return
             this.sourceDiagnostics = result.diagnostics
+            this.countCompiled(path)
             //Compile makes a Program only of a source that defines `main` (programs-plan.md,
             //decision 1), so a forgotten one still says something
             if (result.program === 'none' && !result.definesMain)
@@ -4491,7 +4510,10 @@ export class WorkbenchSession {
             this.changed()
         } catch (error) {
             if (controller.signal.aborted) return
-            if (error instanceof SourceCompilationError) this.sourceDiagnostics = error.diagnostics
+            if (error instanceof SourceCompilationError) {
+                this.sourceDiagnostics = error.diagnostics
+                this.countCompiled(path)
+            }
             if (this.sourceDiagnostics.length) this.bottomTab = 'problems'
             toast.error(
                 signal.aborted
@@ -4505,6 +4527,11 @@ export class WorkbenchSession {
             this.compilingGroupId = undefined
             this.compilationController = undefined
         }
+    }
+
+    /** The instruction set as a Usage Event says it (lib/telemetry/names.ts). */
+    private get languageWord() {
+        return detailWord(this.project.language)
     }
 
     private appendLog(draft: LogDraft) {
@@ -4647,6 +4674,14 @@ export class WorkbenchSession {
                 ? { ...this.startedCommandLine, build: this.emulator?.buildSources }
                 : undefined
         const diagnostics = ok ? (this.emulator?.compilerDiagnostics ?? []) : (failure ?? [])
+        this.stepped = false
+        //one that a missing emulator or a failed download stopped built nothing to count
+        if (ok || !problem || diagnostics.length)
+            emit('program.built', {
+                detail: this.languageWord,
+                value: diagnostics.filter((d) => d.severity === 'error').length,
+                value2: Math.round(performance.now() - started)
+            })
         if (!ok && diagnostics.length)
             this.failedBuild = { sources, diagnostics: $state.snapshot(diagnostics) }
         this.appendLog(
@@ -4692,6 +4727,7 @@ export class WorkbenchSession {
         if (this.building || this.running || this.compiling) return
         this.running = true
         this.testcasesResult = []
+        emit('program.run', { detail: this.languageWord })
         try {
             await this.runCode(targets)
         } finally {
@@ -4729,6 +4765,9 @@ export class WorkbenchSession {
         await this.stepWith(() => this.core.stepOut())
     }
 
+    /** Whether this Build's program was stepped through yet: the first step starts debugging it. */
+    private stepped = false
+
     /**
      * One of the three steps, from its button and its shortcut alike. A Step over or a Step out in
      * flight owns the Core, and the Emulator refuses another command until it ends rather than
@@ -4738,6 +4777,10 @@ export class WorkbenchSession {
         this.wakeAudio()
         //the Build's run to `main` owns the Core until it stops there, as a Run does
         if (this.building || this.running || this.emulator?.stepping) return
+        if (!this.stepped) {
+            this.stepped = true
+            emit('debug.started', { detail: this.languageWord })
+        }
         try {
             await command()
             this.revealCurrentInstruction()
@@ -4858,6 +4901,11 @@ export class WorkbenchSession {
                 undoHistorySize(this.effectiveSettings)
             )
             this.testcasesResult = results
+            emit('testcases.run', {
+                detail: this.languageWord,
+                value: results.filter((result) => result.passed).length,
+                value2: results.length
+            })
             this.appendLog(testRunEntry(results, performance.now() - started))
             this.bottomTab = 'log'
         } catch (e) {
@@ -4884,7 +4932,7 @@ export class WorkbenchSession {
      * own Ctrl+K. Keys typed into the AI assistant never reach the page: it is another origin's frame.
      */
     private handleCommandKey(e: KeyboardEvent) {
-        if (shortcutRecording.active) return
+        if (shortcutRecording.active || ownsKeys(e)) return
         const key = modShortcutKey(e)
         const shortcut = key ? shortcutsStore.get(key) : undefined
         if (!shortcut) return
@@ -4956,6 +5004,7 @@ export class WorkbenchSession {
     }
 
     private handleKeyDown(e: KeyboardEvent) {
+        if (ownsKeys(e)) return
         this.pressedKeys.set(e.code, true)
         const code = Array.from(this.pressedKeys.keys()).join('+')
         const shortcut = shortcutsStore.get(code)

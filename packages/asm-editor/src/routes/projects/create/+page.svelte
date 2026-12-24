@@ -41,6 +41,8 @@
     import FaAlignLeft from '~icons/fa-solid/align-left'
     import FaFileCode from '~icons/fa-solid/file-code'
     import FaArrowRight from '~icons/fa-solid/arrow-right'
+    import { emit } from '#lib/telemetry/emit.ts'
+    import { detailWord } from '#lib/telemetry/names.ts'
 
     let { data }: { data: PageData } = $props()
 
@@ -122,6 +124,7 @@
         try {
             await ProjectStore.addProject(project)
             toast.logPill('Project created')
+            emit('project.created', { detail: detailWord(language) })
             void goto(resolve('/projects/[project]', { project: project.id }))
         } catch (e) {
             console.error(e)

@@ -3,6 +3,8 @@ import { projectContentEquals, type ExternalImport, type Project } from '#lib/Pr
 import { ProjectStore } from '#stores/projectsStore.svelte.ts'
 import { Prompt } from '#stores/promptStore.svelte.ts'
 import { toast } from '#stores/toastStore.ts'
+import { emit } from '#lib/telemetry/emit.ts'
+import { detailWord } from '#lib/telemetry/names.ts'
 
 /** What a file can be to be imported as a Project, as the pages that import them say it. */
 export const IMPORTABLE_FILES =
@@ -20,6 +22,7 @@ export async function importProject({ project, notice }: ExternalImport) {
         if (!existing) {
             const proj = await ProjectStore.addProject(project)
             toast.success('Imported project!')
+            emit('project.imported', { detail: detailWord(project.language) })
             return proj
         }
         const replaces = !projectContentEquals(existing.toObject(), project.toObject())
@@ -38,6 +41,7 @@ export async function importProject({ project, notice }: ExternalImport) {
             return undefined
         }
         toast.logPill(replaces ? 'Overriden project!' : 'Updated project!')
+        emit('project.imported', { detail: detailWord(project.language) })
         return project
     } catch (e) {
         console.error(e)
