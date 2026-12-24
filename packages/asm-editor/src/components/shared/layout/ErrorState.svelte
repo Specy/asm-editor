@@ -87,7 +87,14 @@
     })
 </script>
 
-<div class="error-state wb-cards" class:compact class:start={align === 'start'} role="alert">
+<!-- `data-offers-reload`: the reload is offered here, so no toast offers it too (lib/newVersion.ts) -->
+<div
+    class="error-state wb-cards"
+    class:compact
+    class:start={align === 'start'}
+    role="alert"
+    data-offers-reload={reload || undefined}
+>
     <div class="content">
         <header>
             {#if code}<span class="code">{code}</span>{/if}

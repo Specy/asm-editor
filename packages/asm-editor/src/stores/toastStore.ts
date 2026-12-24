@@ -13,24 +13,41 @@ export enum ToastType {
     Pill
 }
 
+/** What a toast's button says and does. */
+export type ToastAction = { label: string; run: () => void }
+
+type ToastData = {
+    title: string
+    message: string
+    type: ToastType
+    /** How long it shows, in milliseconds, or `null` for one that stays until it is closed. */
+    duration: number | null
+    visible: boolean
+    color: string
+    action: ToastAction | null
+    id: number
+}
+
 function Toast() {
-    const { update, subscribe } = writable({
+    const { update, subscribe } = writable<ToastData>({
         title: '',
         message: '',
         type: ToastType.Toast,
         duration: 3000,
         visible: false,
         color: '',
+        action: null,
         id: 0
     })
     let id = 0
     let timeout: ReturnType<typeof setTimeout> | undefined
     function execute(
         message: string,
-        duration: number,
+        duration: number | null,
         color: Colors,
         title = '',
-        type = ToastType.Toast
+        type = ToastType.Toast,
+        action: ToastAction | null = null
     ) {
         update((data) => {
             id++
@@ -42,12 +59,13 @@ function Toast() {
                 type,
                 duration,
                 visible: true,
+                action,
                 id
             }
         })
 
         clearTimeout(timeout)
-        timeout = setTimeout(close, duration)
+        if (duration !== null) timeout = setTimeout(close, duration)
     }
     function error(text: string, timeout = 3000) {
         execute(text, timeout, Colors.Red, 'Error')
@@ -70,12 +88,17 @@ function Toast() {
     function custom(title: string, text: string, timeout = 3000) {
         execute(text, timeout, Colors.Hint, title)
     }
+    /** A toast with a button, which stays until it is pressed, closed, or another toast takes its place. */
+    function offer(title: string, text: string, action: ToastAction) {
+        execute(text, null, Colors.Hint, title, ToastType.Toast, action)
+    }
     return {
         error,
         success,
         custom,
         closeToast: close,
         warn,
+        offer,
         subscribe,
         logPill
     }
