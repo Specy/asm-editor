@@ -5,8 +5,9 @@
  * has no popover API, so showing a card marks it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { flushSync } from 'svelte'
+import { flushSync, mount, unmount } from 'svelte'
 import { TOOLTIP_DELAY, pointTooltip, tooltip } from './tooltip.svelte.ts'
+import TooltipWhile from './__fixtures__/TooltipWhile.svelte'
 
 beforeEach(() => {
     vi.useFakeTimers()
@@ -153,6 +154,35 @@ describe('the Tooltip', () => {
         wait(100)
         expect(shown(button)).toBe(false)
         expect(document.activeElement).toBe(button)
+    })
+
+    it('closes with its element, removed while it has the focus', () => {
+        const props = $state({ shown: true })
+        const app = mount(TooltipWhile, { target: document.body, props })
+        cleanups.push(() => void unmount(app))
+        flushSync()
+        const button = document.querySelector('button')!
+        vi.spyOn(button, 'matches').mockImplementation((selector) => selector === ':focus-visible')
+        button.focus()
+        flushSync()
+        expect(shown(button)).toBe(true)
+        //Chrome blurs a focused element as it is removed, in the middle of Svelte's update, and
+        //jsdom does not
+        button.remove = () => {
+            button.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+            Element.prototype.remove.call(button)
+        }
+        const errors: unknown[] = []
+        const onError = (event: ErrorEvent) => {
+            event.preventDefault()
+            errors.push(event.error)
+        }
+        window.addEventListener('error', onError)
+        props.shown = false
+        flushSync()
+        window.removeEventListener('error', onError)
+        expect(errors).toEqual([])
+        expect(document.querySelector('button')).toBeNull()
     })
 
     it('does not show for the focus a click gives', () => {

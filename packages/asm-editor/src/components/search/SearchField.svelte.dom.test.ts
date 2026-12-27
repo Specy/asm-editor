@@ -12,6 +12,7 @@ import { TOOLTIP_DELAY } from '#cmp/shared/floating/tooltip.svelte.ts'
 import type { AnsweredCouples } from '#lib/search/queryModifiers.ts'
 import { SITE_SCOPE, languageScope, type SearchScope } from '#lib/search/scope.ts'
 import SearchField from './SearchField.svelte'
+import SearchFieldWhile from './__fixtures__/SearchFieldWhile.svelte'
 
 // the index and the model are in: nothing loads, and pointing at the box starts no worker
 vi.mock('#lib/search/searchClient.svelte.ts', () => ({
@@ -227,6 +228,38 @@ describe("a search box's Search modifiers", () => {
         input.dispatchEvent(new Event('compositionend'))
         flushSync()
         expect(marks(target)).toEqual(['m68k'])
+    })
+
+    it('leaves the page while it has the focus, which the browser then takes away', () => {
+        const target = document.createElement('div')
+        document.body.append(target)
+        const props = $state({ shown: true, value: 'm68k multiply numbers', scope: SITE_SCOPE })
+        const app = mount(SearchFieldWhile, { target, props })
+        dispose = () => void unmount(app)
+        flushSync()
+        const input = target.querySelector('input')!
+        const box = target.querySelector<HTMLElement>('.search-field')!
+        input.focus()
+        //Chrome blurs a focused field as it is removed, in the middle of Svelte's update, and jsdom
+        //does not
+        let blurred = 0
+        box.remove = () => {
+            blurred++
+            input.dispatchEvent(new FocusEvent('blur'))
+            Element.prototype.remove.call(box)
+        }
+        const errors: unknown[] = []
+        const onError = (event: ErrorEvent) => {
+            event.preventDefault()
+            errors.push(event.error)
+        }
+        window.addEventListener('error', onError)
+        props.shown = false
+        flushSync()
+        window.removeEventListener('error', onError)
+        expect(blurred).toBe(1)
+        expect(errors).toEqual([])
+        expect(target.querySelector('input')).toBeNull()
     })
 })
 

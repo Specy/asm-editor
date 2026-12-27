@@ -15,6 +15,7 @@
      * mark under it, saying what that modifier did (`pointTooltip`). Not for a touch: on a phone
      * the colour stands alone. SearchField gives screen readers the same words.
      */
+    import { on } from 'svelte/events'
     import type { QueryMark } from '#lib/search/queryModifiers.ts'
     import { pointTooltip, tooltip } from '#cmp/shared/floating/tooltip.svelte.ts'
 
@@ -191,9 +192,11 @@
             ],
             ['compositionend', () => (composing = false)]
         ]
-        for (const [type, listener] of listeners) {
-            field.addEventListener(type, listener as EventListener)
-        }
+        //Svelte's `on`, since the browser blurs a focused field as Svelte takes it off the page: a
+        //plain listener would then change state in the middle of that update, which Svelte refuses
+        const removals = listeners.map(([type, listener]) =>
+            on(field, type, listener as EventListener)
+        )
         //a field that grows or shrinks (the palette opening, a panel resized) may scroll its text
         const resized =
             typeof ResizeObserver === 'undefined'
@@ -204,9 +207,7 @@
                   })
         resized?.observe(field)
         return () => {
-            for (const [type, listener] of listeners) {
-                field.removeEventListener(type, listener as EventListener)
-            }
+            for (const remove of removals) remove()
             resized?.disconnect()
             point(null)
         }
