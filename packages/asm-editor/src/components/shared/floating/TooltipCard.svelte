@@ -13,6 +13,7 @@
     import Kbd from '#cmp/shared/misc/Kbd.svelte'
     import ShortcutKeys from '#cmp/shared/misc/ShortcutKeys.svelte'
     import { placeCard, type Side } from './floating'
+    import { hideFromTopLayer, showInTopLayer } from './topLayer.ts'
     import type { Tooltip } from './tooltip.svelte.ts'
 
     let { tooltip }: { tooltip: Tooltip } = $props()
@@ -67,7 +68,7 @@
 
     function opening(instant: boolean) {
         animation?.cancel()
-        if (!shown) card.showPopover()
+        if (!shown) showInTopLayer(card)
         shown = true
         place()
         if (prefersLessMotion() || typeof card.animate !== 'function') return
@@ -105,7 +106,7 @@
             //the card leaves the page with its element, which can go while it fades: Svelte has
             //cleared `card` by then, and a popover no longer on the page cannot be hidden (one
             //on the page that is already hidden hides again without complaint)
-            if (card?.isConnected) card.hidePopover()
+            if (card?.isConnected) hideFromTopLayer(card)
         }
         if (instant || prefersLessMotion() || typeof card.animate !== 'function') return done()
         animation = card.animate([{ opacity: 1 }, { opacity: 0 }], {

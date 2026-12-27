@@ -10,6 +10,7 @@
  * moment, which is the only state the Tooltips share.
  */
 import { mount, unmount, untrack, type Snippet } from 'svelte'
+import { on } from 'svelte/events'
 import type { Attachment } from 'svelte/attachments'
 import type { Side } from './floating'
 import TooltipCard from './TooltipCard.svelte'
@@ -121,17 +122,20 @@ export class Tooltip {
             ['pointerleave', this.#onLeave],
             ['pointerdown', this.#onDown],
             ['focusin', this.#onFocus],
-            ['focusout', this.#onBlur],
             ['contextmenu', this.#onContextMenu]
         ]
         for (const [type, listener] of listeners)
             trigger.addEventListener(type, listener as EventListener)
+        //Svelte's `on`, since the browser blurs a focused element as Svelte takes it off the page: a
+        //plain listener would then change state in the middle of that update, which Svelte refuses
+        const removeBlur = on(trigger, 'focusout', this.#onBlur)
         //captured, so it runs before the control's own handler, which Svelte delegates to the root
         trigger.addEventListener('click', this.#onClick, true)
         this.#remove = () => {
             for (const [type, listener] of listeners) {
                 trigger.removeEventListener(type, listener as EventListener)
             }
+            removeBlur()
             trigger.removeEventListener('click', this.#onClick, true)
             removeEventListener('pointerup', this.#onPressLifted, true)
         }

@@ -21,6 +21,7 @@ import { tick, untrack } from 'svelte'
 import type { Attachment } from 'svelte/attachments'
 import { POPOVER_ARROW, popoverElevation } from '#src/styles/elevation.ts'
 import { placeCard, type Box, type Side } from './floating'
+import { showInTopLayer } from './topLayer.ts'
 
 /** The least room kept between the Popover and the viewport's edges. */
 const EDGE = 4
@@ -83,7 +84,7 @@ export class AnchoredPopover {
     attach: Attachment<HTMLElement> = (node) =>
         untrack(() => {
             this.#previousFocus = document.activeElement
-            node.showPopover()
+            showInTopLayer(node)
             this.#place(node)
             void tick().then(() =>
                 node

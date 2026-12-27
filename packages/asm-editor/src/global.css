@@ -40,6 +40,18 @@
     outline: none;
 }
 
+/* Popovers where the browser has none (Firefox until 125, Safari until 17): the attribute hides
+   nothing there, so a popover is hidden until `topLayer.ts` marks it shown, then over the page. */
+@supports not selector(:popover-open) {
+    [popover]:not([data-popover-shown]) {
+        display: none;
+    }
+
+    [popover] {
+        z-index: var(--z-popover);
+    }
+}
+
 /* A form control is in the text around it, as a button is, rather than in the browser's own font
    and size */
 input,
