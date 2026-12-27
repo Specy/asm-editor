@@ -59,7 +59,7 @@
        picked to beat it. A layer is a z-index in the page's own stacking context; what is inside
        a positioned box that isolates (a Card, an editor) stacks inside it and needs none of these.
        A popover in the browser's top layer (a Select's list, a menu, a Tooltip) is over all of
-       them, and a z-index does nothing there */
+       them, and a z-index does nothing there; a browser with no top layer has --z-popover */
     /* raised over what scrolls under it inside the page, as a form's sticky footer is over the
        fields it passes (form-card.scss) */
     --z-raised: 1;
@@ -83,6 +83,8 @@
     --z-palette: 50;
     /* the agent's sidebar, over everything else on the page */
     --z-agent: 100;
+    /* a popover where the browser has no top layer to put it in (global.css) */
+    --z-popover: 110;
 
     /* the navbar's height (DefaultNavbar: its 2.2rem controls and 0.5rem above and below them),
        which a page under it starts below and a sidebar pinned under it starts at; and where a

@@ -36,6 +36,7 @@
     import { DUR_BASE, motion } from '#src/styles/motion.ts'
     import type { HTMLButtonAttributes } from 'svelte/elements'
     import Icon from '#cmp/shared/layout/Icon.svelte'
+    import { showInTopLayer } from '#cmp/shared/floating/topLayer.ts'
     import RoundChevronDown from '~icons/ic/round-keyboard-arrow-down'
 
     type SelectOption = {
@@ -207,7 +208,7 @@
         activeIndex = selectable(startAt) ? startAt : edge(1)
         await tick()
         if (!open || disabled || !list?.isConnected) return
-        list.showPopover()
+        showInTopLayer(list)
         //once with the measured height, since scrollHeight is only knowable after the first render
         place()
         await tick()
