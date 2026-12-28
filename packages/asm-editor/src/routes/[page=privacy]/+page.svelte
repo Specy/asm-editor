@@ -20,7 +20,7 @@
     import { onMount } from 'svelte'
 
     /** The day the page's words last changed. */
-    const CHANGED = '22 December 2026'
+    const CHANGED = '28 December 2026'
 
     /** Whether the page stands on its own: in another site's frame it counts nothing and has no form. */
     let own = $state(true)
@@ -68,23 +68,24 @@
                 <p>
                     Usage counts show us how people use the site. They record which pages you open,
                     how long you stay and what you do, such as building or running a program. Each
-                    count also includes basic details about your device. The counts never include
-                    your code, file names or what you type in a search. We don’t count anything in
-                    exams or embedded editors. We can’t identify you or tell when you return. We
-                    keep each count for up to 3 months, and we keep daily totals longer. Turn off
-                    “Send usage counts” above to stop them.
+                    count also includes the country you connect from and basic details about your
+                    device. The counts never include your code, file names or what you type in a
+                    search. We don’t count anything in exams or embedded editors. We can’t identify
+                    you or tell when you return. We keep each count for up to 3 months, and we keep
+                    daily totals longer. Turn off “Send usage counts” above to stop them.
                 </p>
             </section>
             <section>
                 <h2>Error reports</h2>
                 <p>
                     When something goes wrong on the site, it sends us an error report, even if
-                    usage counts are off. The report includes what went wrong, what you did just
-                    before and basic details about your browser and device. The site also sends
-                    reports from exams and embedded editors. Mistakes in your own program are not
-                    sent. The site tries to remove personal details such as email addresses before
-                    sending. We keep each report for up to 3 months. We also keep a short summary
-                    for up to 13 months after the error last happened.
+                    usage counts are off. The report describes what went wrong and what you did just
+                    before it happened. It also includes the country you connect from and basic
+                    details about your browser and device. The site also sends reports from exams
+                    and embedded editors. Mistakes in your own program are not sent. The site tries
+                    to remove personal details such as email addresses before sending. We keep each
+                    report for up to 3 months. We also keep a short summary for up to 13 months
+                    after the error last happened.
                 </p>
             </section>
             <section>
