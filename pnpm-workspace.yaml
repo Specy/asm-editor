@@ -17,7 +17,7 @@ packages:
 # `vite-plus`: change both lines together. The editor's `vite` and the override below read it here.
 catalog:
     typescript: ^6.0.3
-    vite-plus: 1.4.0
+    vite-plus: 1.5.1
     vite: npm:@voidzero-dev/vite-plus-core@1.4.0
 
 overrides:
