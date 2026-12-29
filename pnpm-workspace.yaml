@@ -22,6 +22,10 @@ catalog:
 
 overrides:
     vite@*: 'catalog:'
+    # Monaco pins an older DOMPurify than the one with the fixes, and never imports it: its code uses a
+    # copy of its own (esm/vs/base/browser/dompurify), which only a newer Monaco changes. Drop this
+    # once Monaco's own pin is 3.5.0 or newer.
+    monaco-editor>dompurify: ^3.5.2
 
 allowBuilds:
     # Checks that the platform binary package was installed.

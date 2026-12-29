@@ -1,0 +1,25 @@
+# What Dependabot does here. Alerts and security updates themselves are switched on in the repository's
+# Settings > Advanced Security; this file only shapes them. GitHub reads it from the default branch.
+version: 2
+updates:
+    # Fixes for known vulnerabilities, together in one pull request. The limit of 0 turns ordinary version
+    # updates off, not these.
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: monthly
+      open-pull-requests-limit: 0
+      groups:
+          security:
+              applies-to: security-updates
+              patterns: ['*']
+    # The actions of the workflows and of setup-workspace, once a month, together.
+    - package-ecosystem: github-actions
+      directories:
+          - /
+          - /.github/actions/*
+      schedule:
+          interval: monthly
+      groups:
+          actions:
+              patterns: ['*']

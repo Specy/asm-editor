@@ -195,8 +195,8 @@ jobs:
     deploy:
         name: Deploy
         needs: passed
-        # A fork's pull request gets no secrets, so no preview.
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        # A fork's pull request gets no secrets, and neither does Dependabot's, so no preview.
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
         runs-on: ubuntu-latest
         environment:
             name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
