@@ -12,11 +12,10 @@ const functions = JSON.parse(readFileSync(join(directory, 'functions.json'), 'ut
 // The committed runtime artifacts remain the authority. Never contact a compiler to generate help.
 // Headers in a subfolder (`sys/x.h`) are named by their path, as the build names them.
 const listHeaders = (directory, prefix = '') =>
-    readdirSync(join(runtimeRoot, 'include', directory), { withFileTypes: true }).flatMap(
-        (entry) =>
-            entry.isDirectory()
-                ? listHeaders(join(directory, entry.name), `${prefix}${entry.name}/`)
-                : [`${prefix}${entry.name}`]
+    readdirSync(join(runtimeRoot, 'include', directory), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory()
+            ? listHeaders(join(directory, entry.name), `${prefix}${entry.name}/`)
+            : [`${prefix}${entry.name}`]
     )
 const actualHeaders = listHeaders('').sort()
 if (JSON.stringify(actualHeaders) !== JSON.stringify(Object.keys(headers).sort()))
