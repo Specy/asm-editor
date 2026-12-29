@@ -2,6 +2,11 @@ name: CI
 # Pull requests and main. The Cores build once and the jobs after them share that build as an
 # artifact; the site deploys only when every check passed: main as production, a pull request from
 # this repository as its preview at <branch>.asm-editor.pages.dev.
+#
+# A pull request of Dependabot's runs nothing until a maintainer asks: it can open many at once, and
+# each is a full run. To test one, open its CI run and press "Re-run all jobs" ("Re-run failed jobs" does
+# not start the ones that waited). The maintainer is then who started the run, though the run still gets
+# none of the secrets. A rebase of Dependabot's makes it wait again.
 on:
     pull_request:
     push:
@@ -19,6 +24,7 @@ permissions:
 jobs:
     lint:
         name: Lint and format
+        if: github.triggering_actor != 'dependabot[bot]'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -30,6 +36,8 @@ jobs:
 
     cores:
         name: Build the Cores
+        # Without the Cores every job after them waits too.
+        if: github.triggering_actor != 'dependabot[bot]'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -189,14 +197,19 @@ jobs:
         needs: [lint, cores, check, test, runtime, site]
         runs-on: ubuntu-latest
         steps:
+            # Failing, since GitHub lets a merge through when a required check was skipped.
+            - if: github.triggering_actor == 'dependabot[bot]'
+              run: |
+                  echo '::error title=Not tested yet::To test this pull request, press "Re-run all jobs" on this run.'
+                  exit 1
             - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
               run: exit 1
 
     deploy:
         name: Deploy
         needs: passed
-        # A fork's pull request gets no secrets, so no preview.
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        # A fork's pull request gets no secrets, and neither does Dependabot's, so no preview.
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
         runs-on: ubuntu-latest
         environment:
             name: ${{ github.event_name == 'push' && 'production' || 'preview' }}

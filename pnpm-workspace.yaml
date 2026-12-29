@@ -17,11 +17,24 @@ packages:
 # `vite-plus`: change both lines together. The editor's `vite` and the override below read it here.
 catalog:
     typescript: ^6.0.3
-    vite-plus: 1.4.0
-    vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+    vite-plus: 1.5.1
+    vite: npm:@voidzero-dev/vite-plus-core@1.5.1
 
 overrides:
     vite@*: 'catalog:'
+    # Monaco pins an older DOMPurify than the one with the fixes, and never imports it: its code uses a
+    # copy of its own (esm/vs/base/browser/dompurify), which only a newer Monaco changes. Drop this
+    # once Monaco's own pin is 3.5.0 or newer.
+    monaco-editor>dompurify: ^3.5.2
+    # Two Cores build with tsup 8, which brings an esbuild from before its fix; another Core and the
+    # decompiler test with Vitest 3, which brings a tinypool from before its own. 5.1.0 is the Vitest that
+    # Vite+ has. Drop each line once the submodules ask for a fixed version themselves.
+    tsup@8>esbuild: ^0.28.2
+    vitest@3: 5.1.0
+    # These two are asked for as `latest`, so any install could change what plays MIDI on the site. Move
+    # them on purpose, together with spessasynth_lib.
+    spessasynth_lib>spessasynth_core: 4.4.8
+    spessasynth_core>stb-vorbis: 0.0.7
 
 allowBuilds:
     # Checks that the platform binary package was installed.
@@ -37,3 +50,14 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
     - '@specy/specy-client@0.2.0'
+    - '@typescript-eslint/eslint-plugin@8.79.0'
+    - '@typescript-eslint/parser@8.79.0'
+    - '@typescript-eslint/project-service@8.79.0'
+    - '@typescript-eslint/scope-manager@8.79.0'
+    - '@typescript-eslint/tsconfig-utils@8.79.0'
+    - '@typescript-eslint/type-utils@8.79.0'
+    - '@typescript-eslint/types@8.79.0'
+    - '@typescript-eslint/typescript-estree@8.79.0'
+    - '@typescript-eslint/utils@8.79.0'
+    - '@typescript-eslint/visitor-keys@8.79.0'
+    - typescript-eslint@8.79.0
